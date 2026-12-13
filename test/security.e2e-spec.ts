@@ -118,6 +118,23 @@ describe("Sécurité de l'API (e2e)", () => {
       expect((await call(method, path)).status).toBe(200);
     });
 
+    it("POST /api/chatbot répond sans token et explique le score avec la formule réelle", async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/chatbot')
+        .send({ message: "Comment est calculé le score d'une famille ?" });
+
+      expect(res.status).toBe(201);
+      expect(res.body.reply).toContain('nombre de personnes du foyer');
+      expect(res.body.reply).not.toContain('+25');
+    });
+
+    it('POST /api/chatbot ne prend pas « pardon » pour une demande de don', async () => {
+      const res = await request(app.getHttpServer()).post('/api/chatbot').send({ message: 'pardon' });
+
+      expect(res.status).toBe(201);
+      expect(res.body.reply).not.toContain('faire un don');
+    });
+
     it('POST /api/contact accepte un message anonyme valide', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/contact')
