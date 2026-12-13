@@ -68,7 +68,9 @@ export class AuthService {
 	}
 
 	async register(dto: RegisterDto) {
-    const existing = await this.userRepository.findOne({ where: { email: dto.email } });
+    // Même normalisation que validateUser(), sinon un email saisi avec des majuscules ne permettrait plus de se connecter
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.userRepository.findOne({ where: { email } });
 		if (existing) {
 			throw new ConflictException('Email already in use');
 		}
@@ -78,7 +80,7 @@ export class AuthService {
 
 		const user = this.userRepository.create({
 			name: dto.name,
-			email: dto.email,
+			email,
 			password: hashedPassword,
 			salt,
 			role: UserRole.USER,

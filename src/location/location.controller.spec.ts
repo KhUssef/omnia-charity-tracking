@@ -8,7 +8,7 @@ describe('LocationController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [LocationController],
-      providers: [LocationService],
+      providers: [{ provide: LocationService, useValue: {} }],
     }).compile();
 
     controller = module.get<LocationController>(LocationController);
