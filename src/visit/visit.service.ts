@@ -50,7 +50,7 @@ export class VisitService {
 
     if (userIds && userIds.length > 0) {
       const users = await this.userRepo.find({ where: { id: In(userIds) } });
-      (visit as any).users = users;
+      visit.users = users;
     }
 
     if (typeof latitude === 'number' && typeof longitude === 'number') {
@@ -144,7 +144,7 @@ export class VisitService {
     }
 
     const { latitude, longitude, startDate, endDate, isCompleted, ...rest } =
-      updateVisitDto as any;
+      updateVisitDto as UpdateVisitDto & { endDate?: Date | null };
 
     Object.assign(visit, rest);
 
@@ -157,16 +157,16 @@ export class VisitService {
     if (startDate) {
       const normalizedStart = new Date(startDate);
       normalizedStart.setHours(0, 0, 0, 0);
-      (visit as any).startDate = normalizedStart;
+      visit.startDate = normalizedStart;
     }
 
     if (endDate !== undefined) {
       if (endDate === null) {
-        (visit as any).endDate = null;
+        visit.endDate = null;
       } else {
         const normalizedEnd = new Date(endDate);
         normalizedEnd.setHours(0, 0, 0, 0);
-        (visit as any).endDate = normalizedEnd;
+        visit.endDate = normalizedEnd;
       }
     }
 

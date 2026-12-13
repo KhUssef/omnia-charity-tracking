@@ -311,7 +311,7 @@ async function overrideCreatedAt(
   await repo
     .createQueryBuilder()
     .update()
-    .set({ createdAt: timestamp } as any)
+    .set({ createdAt: timestamp })
     .where('id = :id', { id })
     .execute();
 }

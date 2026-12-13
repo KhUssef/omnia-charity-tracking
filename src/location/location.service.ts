@@ -15,7 +15,7 @@ export class LocationService {
     private readonly cityBoundaryRepo: Repository<CityBoundary>,
   ) {}
 
-  create(createLocationDto: CreateLocationDto) {
+  create(_createLocationDto: CreateLocationDto) {
     return 'This action adds a new location';
   }
 
@@ -27,7 +27,7 @@ export class LocationService {
     return `This action returns a #${id} location`;
   }
 
-  update(id: number, updateLocationDto: UpdateLocationDto) {
+  update(id: number, _updateLocationDto: UpdateLocationDto) {
     return `This action updates a #${id} location`;
   }
 
@@ -64,20 +64,22 @@ export class LocationService {
       );
     }
 
-    const data: any = await response.json();
+    const data = (await response.json()) as {
+      address?: {
+        city?: string;
+        town?: string;
+        village?: string;
+        state?: string;
+        region?: string;
+        county?: string;
+      };
+    };
 
     if (!data.address) {
       return { city: null, region: null };
     }
 
-    const address = data.address as {
-      city?: string;
-      town?: string;
-      village?: string;
-      state?: string;
-      region?: string;
-      county?: string;
-    };
+    const address = data.address;
 
     let city = address.city || address.town || address.village || null;
     let region = address.state || address.region || address.county || null;

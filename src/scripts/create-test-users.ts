@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
-import { User } from '../user/entities/user.entity';
+import { User, UserRole } from '../user/entities/user.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -63,7 +63,7 @@ async function main() {
         phone: cfg.phone,
         password: hashedPassword,
         salt,
-        role: cfg.role as any,
+        role: cfg.role as UserRole,
       });
 
       const saved = await userRepo.save(user);

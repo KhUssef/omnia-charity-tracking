@@ -171,7 +171,7 @@ describe('ChatbotService', () => {
 
   describe('repli sur OpenAI', () => {
     const openAiResponse = (content: string) => ({
-      json: async () => ({ choices: [{ message: { content } }] }),
+      json: () => Promise.resolve({ choices: [{ message: { content } }] }),
     });
 
     it("n'appelle pas OpenAI quand une règle correspond, même avec une clé configurée", async () => {
@@ -240,7 +240,7 @@ describe('ChatbotService', () => {
         'une réponse sans choix',
         () =>
           fetchMock.mockResolvedValue({
-            json: async () => ({ error: 'quota' }),
+            json: () => Promise.resolve({ error: 'quota' }),
           }),
       ],
     ])(

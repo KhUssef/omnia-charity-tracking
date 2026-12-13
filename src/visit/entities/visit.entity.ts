@@ -2,7 +2,6 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   OneToMany,
   DeleteDateColumn,
   ManyToMany,
@@ -23,7 +22,7 @@ export class Visit {
   startDate: Date;
 
   @Column({ type: 'datetime', nullable: true })
-  endDate: Date;
+  endDate: Date | null;
 
   @Column('double precision', { nullable: true })
   latitude: number | null;

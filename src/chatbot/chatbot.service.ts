@@ -131,9 +131,12 @@ export class ChatbotService {
             }),
           },
         );
-        const data = await response.json();
-        if (data.choices?.[0]?.message?.content) {
-          return { reply: data.choices[0].message.content };
+        const data = (await response.json()) as {
+          choices?: { message?: { content?: string } }[];
+        };
+        const content = data.choices?.[0]?.message?.content;
+        if (content) {
+          return { reply: content };
         }
       } catch {
         // Fallback to default

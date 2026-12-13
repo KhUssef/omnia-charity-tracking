@@ -22,8 +22,8 @@ describe('UserService', () => {
   beforeEach(async () => {
     userRepo = mockRepository();
     visitRepo = mockRepository();
-    userRepo.save.mockImplementation(async (entity) => entity);
-    visitRepo.save.mockImplementation(async (entity) => entity);
+    userRepo.save.mockImplementation((entity) => Promise.resolve(entity));
+    visitRepo.save.mockImplementation((entity) => Promise.resolve(entity));
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

@@ -6,6 +6,7 @@ import { Visit } from '../visit/entities/visit.entity';
 import { AidDistribution } from '../aid-distribution/entities/aid-distribution.entity';
 import { AidType } from '../aid/aid.types';
 import { VisitAidStat } from './entities/visit-aid-stat.entity';
+import type { RawNumber, RawText } from './raw-rows';
 import {
   VULNERABILITY_SCORE_SQL,
   computeVulnerabilityScore,
@@ -38,7 +39,12 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('familyCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        familyCount: RawNumber;
+        vulnerabilitySum: RawNumber;
+      }>();
 
     return rows.map((row) => {
       const familyCount = Number(row.familyCount) || 0;
@@ -68,7 +74,12 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('visitCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -88,7 +99,7 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('familyCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ city: RawText; region: RawText; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -106,7 +117,7 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('visitCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ city: RawText; region: RawText; visitCount: RawNumber }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -128,7 +139,12 @@ export class DashboardService {
       .addGroupBy('stat.aidType')
       .orderBy('city', 'ASC')
       .addOrderBy('totalQuantity', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        aidType: RawText;
+        totalQuantity: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -149,7 +165,7 @@ export class DashboardService {
       .where('family.createdAt >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{ bucket: string; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -172,7 +188,11 @@ export class DashboardService {
       .where('visit.startDate >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -200,14 +220,14 @@ export class DashboardService {
             currStart: currentRangeStart,
           },
         )
-        .getRawOne(),
+        .getRawOne<{ avgScore: RawNumber }>(),
       this.familyRepo
         .createQueryBuilder('family')
         .select(`AVG(${VULNERABILITY_SCORE_SQL})`, 'avgScore')
         .where('family.createdAt >= :currStart', {
           currStart: currentRangeStart,
         })
-        .getRawOne(),
+        .getRawOne<{ avgScore: RawNumber }>(),
     ]);
 
     return {
@@ -233,7 +253,7 @@ export class DashboardService {
       .groupBy('stat.aidType')
       .orderBy('totalQuantity', 'DESC')
       .limit(limit && limit > 0 ? limit : undefined)
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; totalQuantity: RawNumber }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -257,7 +277,11 @@ export class DashboardService {
       qb.where('visit.city = :city', { city });
     }
 
-    const rows = await qb.getRawMany();
+    const rows = await qb.getRawMany<{
+      aidType: RawText;
+      totalQuantity: RawNumber;
+      distributionCount: RawNumber;
+    }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -274,7 +298,7 @@ export class DashboardService {
       .addSelect('COUNT(distribution.id)', 'distributionCount')
       .groupBy('aid.type')
       .orderBy('distributionCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; distributionCount: RawNumber }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -289,7 +313,7 @@ export class DashboardService {
       .addSelect('COUNT(family.id)', 'familyCount')
       .groupBy('family.numberOfMembers')
       .orderBy('family.numberOfMembers', 'ASC')
-      .getRawMany();
+      .getRawMany<{ size: RawNumber; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       size: Number(row.size) || 0,
@@ -319,7 +343,14 @@ export class DashboardService {
       )
       .addSelect(`AVG(${VULNERABILITY_SCORE_SQL})`, 'avgScore')
       .setParameter('threshold', LARGE_FAMILY_THRESHOLD)
-      .getRawOne();
+      .getRawOne<{
+        total: RawNumber;
+        elderlyCount: RawNumber;
+        disabledCount: RawNumber;
+        pupilCount: RawNumber;
+        largeFamilyCount: RawNumber;
+        avgScore: RawNumber;
+      }>();
 
     const total = Number(row?.total) || 0;
 
@@ -347,7 +378,7 @@ export class DashboardService {
         'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
         'completed',
       )
-      .getRawOne();
+      .getRawOne<{ total: RawNumber; completed: RawNumber }>();
 
     const total = Number(row?.total) || 0;
     const completed = Number(row?.completed) || 0;
@@ -371,7 +402,12 @@ export class DashboardService {
       .addGroupBy('user.name')
       .addGroupBy('user.email')
       .orderBy('visitsCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        userId: string;
+        name: string;
+        email: string;
+        visitsCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       userId: row.userId,
@@ -398,7 +434,7 @@ export class DashboardService {
       .select('COUNT(DISTINCT visit.city)', 'cityCount')
       .where('visit.isActive = true')
       .andWhere('visit.city IS NOT NULL')
-      .getRawOne();
+      .getRawOne<{ cityCount: RawNumber }>();
 
     return { activeCities: Number(row?.cityCount) || 0 };
   }
@@ -409,7 +445,7 @@ export class DashboardService {
       .innerJoin('distribution.aid', 'aid')
       .select('SUM(distribution.quantity)', 'totalDistributed')
       .where('aid.type = :aidType', { aidType: AidType.FINANCIAL })
-      .getRawOne();
+      .getRawOne<{ totalDistributed: RawNumber }>();
 
     return { totalFinancialAidDistributed: Number(row?.totalDistributed) || 0 };
   }
@@ -441,7 +477,19 @@ export class DashboardService {
       .addGroupBy('family.containsDisabledMember')
       .addGroupBy('family.containsElderlyMember')
       .addGroupBy('family.containspupilMember')
-      .getRawMany();
+      .getRawMany<{
+        familyId: string;
+        numberOfMembers: RawNumber;
+        containsDisabledMember: RawNumber | boolean;
+        containsElderlyMember: RawNumber | boolean;
+        containspupilMember: RawNumber | boolean;
+        latitude: RawNumber;
+        longitude: RawNumber;
+        region: RawText;
+        city: RawText;
+        lastVisitAt: string | Date | null;
+        visitCount: RawNumber;
+      }>();
 
     const now = Date.now();
 
@@ -535,7 +583,7 @@ export class DashboardService {
       .select('aid.type', 'aidType')
       .addSelect('SUM(dist.quantity)', 'totalQuantity')
       .groupBy('aid.type')
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; totalQuantity: RawNumber }>();
 
     const recentDistributions = await this.aidDistributionRepo.find({
       relations: ['aid', 'visit', 'visit.families'],
@@ -548,13 +596,13 @@ export class DashboardService {
       totalVisits,
       totalAidDistributions,
       activeVisits,
-      monthlyVisits: (monthlyVisits || []).map((m: any) => ({
+      monthlyVisits: (monthlyVisits || []).map((m) => ({
         month: m.bucket,
         count: m.visitCount,
       })),
       familiesByAidType: Object.fromEntries(
-        (aidTypeRows || []).map((r: any) => [
-          r.aidType,
+        (aidTypeRows || []).map((r): [string, number] => [
+          String(r.aidType),
           Number(r.totalQuantity) || 0,
         ]),
       ),

@@ -42,7 +42,7 @@ export function FamiliesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const scoreMap = new Map(scores.map((s) => [s.familyId, s]));
+  const scoreMap = useMemo(() => new Map(scores.map((s) => [s.familyId, s])), [scores]);
   const filtered = useMemo(() => {
     return families
       .filter((family) => {
@@ -52,7 +52,7 @@ export function FamiliesPage() {
         return matchesQuery && matchesLevel;
       })
       .sort((a, b) => (scoreMap.get(b.id)?.score || 0) - (scoreMap.get(a.id)?.score || 0));
-  }, [families, query, level, scores]);
+  }, [families, query, level, scoreMap]);
 
   return (
     <div className="section-sky min-h-full">

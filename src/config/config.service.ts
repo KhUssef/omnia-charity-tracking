@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService as NestConfigService } from '@nestjs/config';
-import { Config, DatabaseConfig, GoogleMapsConfig } from './config.interface';
+import { DatabaseConfig, GoogleMapsConfig } from './config.interface';
 
 @Injectable()
 export class ConfigService {

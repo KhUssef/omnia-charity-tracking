@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { UserService } from '../user/user.service';
-import { UserRole } from '../user/entities/user.entity';
+import { User, UserRole } from '../user/entities/user.entity';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 async function main() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -17,7 +19,7 @@ async function main() {
     const phone = phoneArg;
 
     // Reuse the employee creation logic but override the role to ADMIN afterwards
-    const created = await (userService as any).createEmployee({
+    await userService.createEmployee({
       name,
       email,
       password,
@@ -25,8 +27,7 @@ async function main() {
     });
 
     // Promote the created user to ADMIN role
-    const repo = (userService as any)
-      .userRepo as import('typeorm').Repository<any>;
+    const repo = app.get<Repository<User>>(getRepositoryToken(User));
     const user = await repo.findOne({ where: { email } });
     if (user) {
       user.role = UserRole.ADMIN;

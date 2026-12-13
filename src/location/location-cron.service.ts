@@ -37,10 +37,10 @@ export class LocationCronService {
       .createQueryBuilder('location')
       .select('DISTINCT location.city', 'city')
       .where('location.city IS NOT NULL')
-      .getRawMany();
+      .getRawMany<{ city: string | null }>();
 
     for (const row of rows) {
-      const city = row.city as string | null;
+      const city = row.city;
       if (!city) {
         continue;
       }

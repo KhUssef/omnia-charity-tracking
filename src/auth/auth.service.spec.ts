@@ -33,7 +33,7 @@ describe('AuthService', () => {
   beforeEach(async () => {
     users = mockRepository();
     users.create.mockImplementation((data) => ({ id: 'new-id', ...data }));
-    users.save.mockImplementation(async (entity) => entity);
+    users.save.mockImplementation((entity) => Promise.resolve(entity));
 
     const module: TestingModule = await Test.createTestingModule({
       imports: [JwtModule.register({})],

@@ -12,7 +12,7 @@ import {
   AidDistributionSelectOptions,
 } from './entities/aid-distribution.entity';
 import { Visit } from '../visit/entities/visit.entity';
-import { User, UserRole } from '../user/entities/user.entity';
+import { User } from '../user/entities/user.entity';
 import { Aid } from '../aid/entities/aid.entity';
 import { Deposit } from '../deposit/entities/deposit.entity';
 import { Family } from '../family/entities/family.entity';

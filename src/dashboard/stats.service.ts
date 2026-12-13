@@ -9,6 +9,7 @@ import { AidType } from '../aid/aid.types';
 import { Family } from '../family/entities/family.entity';
 import { Deposit } from '../deposit/entities/deposit.entity';
 import { DepositStorageStat } from './entities/deposit-storage-stat.entity';
+import type { RawNumber, RawText } from './raw-rows';
 
 @Injectable()
 export class StatsService {
@@ -90,7 +91,11 @@ export class StatsService {
         'needyCount',
       )
       .groupBy('region')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        familyCount: RawNumber;
+        needyCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       region: row.region ?? 'Unknown',
@@ -116,7 +121,11 @@ export class StatsService {
       .where('family.createdAt >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        familyCount: RawNumber;
+        needyCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -141,7 +150,11 @@ export class StatsService {
       .groupBy('stat.aidType')
       .orderBy('totalQuantity', 'DESC')
       .limit(limit ?? 5)
-      .getRawMany();
+      .getRawMany<{
+        aidType: RawText;
+        totalQuantity: RawNumber;
+        distributionCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -162,7 +175,12 @@ export class StatsService {
       .addGroupBy('stat.aidType')
       .orderBy('region', 'ASC')
       .addOrderBy('totalQuantity', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        aidType: RawText;
+        totalQuantity: RawNumber;
+        distributionCount: RawNumber;
+      }>();
 
     const grouped: Record<
       string,
@@ -200,7 +218,12 @@ export class StatsService {
         'activeCount',
       )
       .groupBy('region')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+        activeCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       region: row.region ?? 'Unknown',
@@ -227,7 +250,11 @@ export class StatsService {
       .where('visit.startDate >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,

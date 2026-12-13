@@ -2,14 +2,12 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  OneToMany,
   CreateDateColumn,
   DeleteDateColumn,
   ManyToOne,
   ManyToMany,
 } from 'typeorm';
 import { FindOptionsSelect } from 'typeorm';
-import * as bcrypt from 'bcrypt';
 import { Visit } from '../../visit/entities/visit.entity';
 
 export enum UserRole {

@@ -33,19 +33,16 @@ export class AuthService {
     this.refreshExpiresIn = jwtConfig.jwtRefreshExpiration;
   }
 
-  private async hashPassword(password: string): Promise<string> {
+  private hashPassword(password: string): Promise<string> {
     const saltRounds = 10;
     return bcrypt.hash(password, saltRounds);
   }
 
-  private async comparePassword(
-    password: string,
-    hash: string,
-  ): Promise<boolean> {
+  private comparePassword(password: string, hash: string): Promise<boolean> {
     return bcrypt.compare(password, hash);
   }
 
-  private async signToken(payload: JwtPayload): Promise<string> {
+  private signToken(payload: JwtPayload): string {
     const options: JwtSignOptions = {
       secret: this.accessSecret,
       expiresIn: this.accessExpiresIn as JwtSignOptions['expiresIn'],
@@ -53,7 +50,7 @@ export class AuthService {
     return this.jwtService.sign(payload, options);
   }
 
-  private async signRefreshToken(payload: JwtPayload): Promise<string> {
+  private signRefreshToken(payload: JwtPayload): string {
     const options: JwtSignOptions = {
       secret: this.refreshSecret,
       expiresIn: this.refreshExpiresIn as JwtSignOptions['expiresIn'],
@@ -61,15 +58,15 @@ export class AuthService {
     return this.jwtService.sign(payload, options);
   }
 
-  private async buildTokens(user: User) {
+  private buildTokens(user: User) {
     const payload: JwtPayload = {
       username: user.email,
       sub: user.id,
       role: user.role,
     };
 
-    const accessToken = await this.signToken(payload);
-    const refreshToken = await this.signRefreshToken(payload);
+    const accessToken = this.signToken(payload);
+    const refreshToken = this.signRefreshToken(payload);
 
     return { accessToken, refreshToken };
   }
@@ -94,7 +91,7 @@ export class AuthService {
     });
 
     const savedUser = await this.userRepository.save(user);
-    const { accessToken, refreshToken } = await this.buildTokens(savedUser);
+    const { accessToken, refreshToken } = this.buildTokens(savedUser);
 
     return {
       accessToken,
@@ -127,7 +124,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.validateUser(dto.email, dto.password);
-    const { accessToken, refreshToken } = await this.buildTokens(user);
+    const { accessToken, refreshToken } = this.buildTokens(user);
 
     return {
       accessToken,
@@ -164,9 +161,9 @@ export class AuthService {
         throw new UnauthorizedException('User no longer exists');
       }
 
-      const tokens = await this.buildTokens(user);
+      const tokens = this.buildTokens(user);
       return tokens;
-    } catch (err) {
+    } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
   }

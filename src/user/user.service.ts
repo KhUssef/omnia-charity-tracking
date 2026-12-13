@@ -8,7 +8,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Raw, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole, UserSelectOptions } from './entities/user.entity';
 import { Visit } from '../visit/entities/visit.entity';
 
@@ -66,7 +65,7 @@ export class UserService {
     }
 
     if (!visit.users) {
-      (visit as any).users = [];
+      visit.users = [];
     }
     if (!visit.users.find((u) => u.id === user.id)) {
       visit.users.push(user);
