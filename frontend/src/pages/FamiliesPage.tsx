@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import type { Family, VulnerabilityScore } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { ProgressBar } from '../components/ui/ProgressBar';
+import { AidRecommendationPanel } from '../components/AidRecommendationPanel';
 
 function VulnerabilityBadge({ level }: { level: string }) {
   const map: Record<string, string> = {
@@ -160,7 +161,7 @@ export function FamiliesPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="surface-card rounded-3xl p-6 max-w-md w-full"
+            className="surface-card rounded-3xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-2xl font-display font-bold text-ink-900 mb-1">Famille {selectedFamily.lastName}</h3>
@@ -177,6 +178,7 @@ export function FamiliesPage() {
                 ))}
               </div>
             )}
+            <AidRecommendationPanel key={selectedFamily.id} familyId={selectedFamily.id} />
             <button onClick={() => setSelectedFamily(null)} className="mt-6 w-full btn-primary justify-center">
               Fermer
             </button>

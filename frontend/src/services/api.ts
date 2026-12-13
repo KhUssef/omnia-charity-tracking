@@ -1,4 +1,4 @@
-import type { DashboardStats, Family, Visit, TraceabilityNode, VulnerabilityScore, VisitPlan, User, Aid, AidDistribution } from '../types';
+import type { DashboardStats, Family, Visit, TraceabilityNode, VulnerabilityScore, VisitPlan, User, Aid, AidDistribution, AidRecommendation } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -129,6 +129,10 @@ export const api = {
 
   // Vulnerability
   getVulnerabilityScores: () => fetchJson<VulnerabilityScore[]>('/vulnerability'),
+
+  // Recommandation d'aide explicable pour une famille
+  getAidRecommendation: (familyId: string) =>
+    fetchJson<AidRecommendation>(`/ai-recommendation/${familyId}`),
 
   // Visit Planning
   getVisitPlan: (workerLat?: number, workerLng?: number) =>

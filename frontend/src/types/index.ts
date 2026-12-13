@@ -119,6 +119,52 @@ export interface VulnerabilityScore {
   factors: { label: string; impact: number }[];
 }
 
+export type RecommendationFactorKey = 'need' | 'vulnerability' | 'recency' | 'stock';
+
+export interface RecommendationFactor {
+  key: RecommendationFactorKey;
+  label: string;
+  /** Points maximum du facteur */
+  weight: number;
+  /** Valeur normalisée entre 0 et 1 */
+  value: number;
+  /** Points apportés : poids × valeur */
+  contribution: number;
+  reason: string;
+}
+
+export interface RecommendationStockOption {
+  aidId: string;
+  name: string;
+  aidType: AidType;
+  quantity: number;
+  depositId: string | null;
+  depositName: string | null;
+}
+
+export interface AidProposal {
+  rank: number;
+  aidType: AidType;
+  /** Score sur 100 : somme des contributions */
+  score: number;
+  suggestedQuantity: number;
+  available: boolean;
+  coveredNeeds: string[];
+  factors: RecommendationFactor[];
+  reasons: string[];
+  stockOptions: RecommendationStockOption[];
+}
+
+export interface AidRecommendation {
+  familyId: string;
+  familyName: string;
+  generatedAt: string;
+  vulnerabilityScore: number;
+  weights: Record<RecommendationFactorKey, number>;
+  proposals: AidProposal[];
+  note: string | null;
+}
+
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
