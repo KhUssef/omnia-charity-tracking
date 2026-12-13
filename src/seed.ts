@@ -463,6 +463,10 @@ async function seed() {
   console.log(
     `Connexion MySQL ${opts.username}@${opts.host}:${opts.port}/${opts.database}`,
   );
+  // Base vide : crée le schéma comme le fait l'application au démarrage (synchronize)
+  if (!(await tableNames(ds)).has('user')) {
+    await ds.synchronize();
+  }
   await ensureCompatibleSchema(ds);
 
   const repos: Repos = {
@@ -1118,7 +1122,7 @@ async function seedDistributions(
           : aid.type === AidType.FINANCIAL
             ? 'TND'
             : 'unités';
-      await repos.dist.save(
+      const saved = await repos.dist.save(
         repos.dist.create({
           quantity: 4 + ((i * 3 + j) % 22),
           unit,
@@ -1129,6 +1133,10 @@ async function seedDistributions(
           sourceDeposit: aid.deposit ?? deposits[i % deposits.length],
         }),
       );
+      // Une aide est remise à la date de sa visite : l'historique de récence n'est plus « il y a 0 jour »
+      if (visit.isCompleted) {
+        await repos.dist.update(saved.id, { createdAt: visit.startDate });
+      }
       created++;
     }
   }
