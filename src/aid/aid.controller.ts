@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { AidService } from './aid.service';
 import { CreateAidDto } from './dto/create-aid.dto';
 import { UpdateAidDto } from './dto/update-aid.dto';
@@ -26,7 +36,10 @@ export class AidController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() updateAidDto: UpdateAidDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateAidDto: UpdateAidDto,
+  ) {
     return this.aidService.update(id, updateAidDto);
   }
 

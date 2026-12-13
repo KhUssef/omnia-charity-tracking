@@ -10,8 +10,11 @@ import { LocationModule } from '../location/location.module';
 import { AidDistribution } from '../aid-distribution/entities/aid-distribution.entity';
 
 @Module({
-	imports: [TypeOrmModule.forFeature([Family, FamilyNeed, Location, AidDistribution]), LocationModule],
-	controllers: [FamilyController],
-	providers: [FamilyService, RolesGuard],
+  imports: [
+    TypeOrmModule.forFeature([Family, FamilyNeed, Location, AidDistribution]),
+    LocationModule,
+  ],
+  controllers: [FamilyController],
+  providers: [FamilyService, RolesGuard],
 })
 export class FamilyModule {}

@@ -10,7 +10,11 @@ import { VisitTasksService } from './visit-tasks.service';
 import { DashboardModule } from '../dashboard/dashboard.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Visit, User, Family]), LocationModule, DashboardModule],
+  imports: [
+    TypeOrmModule.forFeature([Visit, User, Family]),
+    LocationModule,
+    DashboardModule,
+  ],
   controllers: [VisitController],
   providers: [VisitService, VisitTasksService],
 })

@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { DepositService } from './deposit.service';
 import { CreateDepositDto } from './dto/create-deposit.dto';
 import { UpdateDepositDto } from './dto/update-deposit.dto';
@@ -34,7 +43,10 @@ export class DepositController {
 
   @Roles([UserRole.ADMIN])
   @Patch(':id')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDepositDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateDepositDto,
+  ) {
     return this.depositService.update(id, dto);
   }
 
@@ -43,7 +55,7 @@ export class DepositController {
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.depositService.remove(id);
   }
-  
+
   @Post('recommend')
   async recommendDeposits(@Body() dto: RecommendDepositDto) {
     return this.depositService.recommendDeposits(dto);

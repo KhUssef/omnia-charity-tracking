@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { VULNERABILITY_FLAGS, describeVulnerabilityScore } from '../common/vulnerability-score';
+import {
+  VULNERABILITY_FLAGS,
+  describeVulnerabilityScore,
+} from '../common/vulnerability-score';
 import { containsKeyword } from './keyword-matcher';
 
 interface Intent {
@@ -18,19 +21,45 @@ interface Intent {
 const INTENTS: readonly Intent[] = [
   {
     name: 'don',
-    keywords: ['don', 'dons', 'donner', 'donne', 'donnez', 'donation', 'donations', 'contribution', 'contributions', 'contribuer'],
+    keywords: [
+      'don',
+      'dons',
+      'donner',
+      'donne',
+      'donnez',
+      'donation',
+      'donations',
+      'contribution',
+      'contributions',
+      'contribuer',
+    ],
     reply: () =>
       `Vous pouvez faire un don directement via notre plateforme. Chaque dinar est tracé jusqu'à la famille bénéficiaire grâce à notre système de traçabilité. Rendez-vous sur la page Traçabilité pour voir où va votre argent. Souhaitez-vous être mis en relation avec un responsable ?`,
   },
   {
     name: 'benevole',
-    keywords: ['bénévole', 'bénévoles', 'bénévolat', 'volontaire', 'volontaires', 'volontariat', 'aider'],
+    keywords: [
+      'bénévole',
+      'bénévoles',
+      'bénévolat',
+      'volontaire',
+      'volontaires',
+      'volontariat',
+      'aider',
+    ],
     reply: () =>
       `Merci pour votre engagement ! Nous recherchons toujours des bénévoles pour les visites sur le terrain, la logistique et la coordination. Vous pouvez vous inscrire via la page Visites ou contacter notre équipe à contact@omnia.org.`,
   },
   {
     name: 'score',
-    keywords: ['score', 'scores', 'vulnérabilité', 'vulnérabilités', 'priorité', 'priorités'],
+    keywords: [
+      'score',
+      'scores',
+      'vulnérabilité',
+      'vulnérabilités',
+      'priorité',
+      'priorités',
+    ],
     reply: () => describeVulnerabilityScore(),
   },
   {
@@ -48,7 +77,8 @@ const INTENTS: readonly Intent[] = [
   {
     name: 'contact',
     keywords: ['contact', 'contacter', 'email', 'emails', 'téléphone'],
-    reply: () => `Vous pouvez nous contacter à contact@omnia.org ou via nos réseaux sociaux. Notre siège est situé à Tunis.`,
+    reply: () =>
+      `Vous pouvez nous contacter à contact@omnia.org ou via nos réseaux sociaux. Notre siège est situé à Tunis.`,
   },
   {
     name: 'salutation',
@@ -62,9 +92,14 @@ const INTENTS: readonly Intent[] = [
 export class ChatbotService {
   constructor(private readonly configService: ConfigService) {}
 
-  async chat(message: string, history?: { role: string; content: string }[]): Promise<{ reply: string }> {
+  async chat(
+    message: string,
+    history?: { role: string; content: string }[],
+  ): Promise<{ reply: string }> {
     // Rule-based responses first
-    const intent = INTENTS.find((candidate) => containsKeyword(message, candidate.keywords));
+    const intent = INTENTS.find((candidate) =>
+      containsKeyword(message, candidate.keywords),
+    );
     if (intent) {
       return { reply: intent.reply() };
     }
@@ -73,26 +108,29 @@ export class ChatbotService {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
     if (apiKey) {
       try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`,
+        const response = await fetch(
+          'https://api.openai.com/v1/chat/completions',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+              model: 'gpt-3.5-turbo',
+              messages: [
+                {
+                  role: 'system',
+                  content: `Tu es l'assistant virtuel d'Omnia, une association caritative tunisienne. Tu réponds en français de manière chaleureuse, concise et professionnelle. Tu parles de la transparence des dons, du score de vulnérabilité des familles, et de la planification des visites. ${describeVulnerabilityScore()} N'invente aucune autre formule de score.`,
+                },
+                ...(history || []).slice(-4),
+                { role: 'user', content: message },
+              ],
+              temperature: 0.7,
+              max_tokens: 300,
+            }),
           },
-          body: JSON.stringify({
-            model: 'gpt-3.5-turbo',
-            messages: [
-              {
-                role: 'system',
-                content: `Tu es l'assistant virtuel d'Omnia, une association caritative tunisienne. Tu réponds en français de manière chaleureuse, concise et professionnelle. Tu parles de la transparence des dons, du score de vulnérabilité des familles, et de la planification des visites. ${describeVulnerabilityScore()} N'invente aucune autre formule de score.`,
-              },
-              ...(history || []).slice(-4),
-              { role: 'user', content: message },
-            ],
-            temperature: 0.7,
-            max_tokens: 300,
-          }),
-        });
+        );
         const data = await response.json();
         if (data.choices?.[0]?.message?.content) {
           return { reply: data.choices[0].message.content };

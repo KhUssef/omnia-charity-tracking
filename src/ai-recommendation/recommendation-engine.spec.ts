@@ -17,10 +17,14 @@ import {
 } from './recommendation-engine';
 
 const NOW = new Date('2026-06-30T12:00:00Z');
-const daysAgo = (days: number) => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+const daysAgo = (days: number) =>
+  new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
 
 // 4 membres dont une personne âgée => score de vulnérabilité 5 (4 + 1)
-const FAMILY: EngineFamily = { numberOfMembers: 4, containsElderlyMember: true };
+const FAMILY: EngineFamily = {
+  numberOfMembers: 4,
+  containsElderlyMember: true,
+};
 
 const stock = (overrides: Partial<StockEntry> = {}): StockEntry => ({
   aidId: 'aid-1',
@@ -32,14 +36,23 @@ const stock = (overrides: Partial<StockEntry> = {}): StockEntry => ({
   ...overrides,
 });
 
-const received = (aidType: AidType, days: number, quantity = 5): HistoryEntry => ({
+const received = (
+  aidType: AidType,
+  days: number,
+  quantity = 5,
+): HistoryEntry => ({
   aidType,
   quantity,
   receivedAt: daysAgo(days),
 });
 
 const run = (
-  overrides: Partial<{ family: EngineFamily; needs: EngineNeed[]; history: HistoryEntry[]; stock: StockEntry[] }> = {},
+  overrides: Partial<{
+    family: EngineFamily;
+    needs: EngineNeed[];
+    history: HistoryEntry[];
+    stock: StockEntry[];
+  }> = {},
 ) =>
   buildRecommendation({
     family: FAMILY,
@@ -50,13 +63,17 @@ const run = (
     ...overrides,
   });
 
-const factor = (proposal: ReturnType<typeof run>['proposals'][number], key: string) =>
-  proposal.factors.find((f) => f.key === key)!;
+const factor = (
+  proposal: ReturnType<typeof run>['proposals'][number],
+  key: string,
+) => proposal.factors.find((f) => f.key === key)!;
 
 describe('recommendation-engine', () => {
   describe('poids des facteurs', () => {
     it('totalisent 100 points', () => {
-      expect(Object.values(FACTOR_WEIGHTS).reduce((a, b) => a + b, 0)).toBe(100);
+      expect(Object.values(FACTOR_WEIGHTS).reduce((a, b) => a + b, 0)).toBe(
+        100,
+      );
     });
   });
 
@@ -105,9 +122,12 @@ describe('recommendation-engine', () => {
       [1, 1, 1],
       [0, 3, 1],
       [null, 3, 1],
-    ])('suggestedQuantity(%p membres, priorité %i) = %i', (members, priority, expected) => {
-      expect(suggestedQuantity(members, priority)).toBe(expected);
-    });
+    ])(
+      'suggestedQuantity(%p membres, priorité %i) = %i',
+      (members, priority, expected) => {
+        expect(suggestedQuantity(members, priority)).toBe(expected);
+      },
+    );
   });
 
   describe('aidTypesForNeed', () => {
@@ -125,7 +145,7 @@ describe('recommendation-engine', () => {
   });
 
   describe('buildRecommendation', () => {
-    it("calcule un cas complet : besoin 32 + vulnérabilité 10 + jamais reçu 25 + stock 15 = 82", () => {
+    it('calcule un cas complet : besoin 32 + vulnérabilité 10 + jamais reçu 25 + stock 15 = 82', () => {
       const result = run();
 
       expect(result.vulnerabilityScore).toBe(5);
@@ -145,7 +165,12 @@ describe('recommendation-engine', () => {
     it('expose, pour chaque facteur, son poids, sa valeur, sa contribution et sa raison', () => {
       const [proposal] = run().proposals;
 
-      expect(proposal.factors.map((f) => f.key)).toEqual(['need', 'vulnerability', 'recency', 'stock']);
+      expect(proposal.factors.map((f) => f.key)).toEqual([
+        'need',
+        'vulnerability',
+        'recency',
+        'stock',
+      ]);
       for (const f of proposal.factors) {
         expect(f.weight).toBe(FACTOR_WEIGHTS[f.key]);
         expect(f.value).toBeGreaterThanOrEqual(0);
@@ -159,14 +184,21 @@ describe('recommendation-engine', () => {
 
     it('le score est la somme des contributions et ne dépasse jamais 100', () => {
       const best = run({
-        family: { numberOfMembers: 12, containsDisabledMember: true, containsElderlyMember: true, containspupilMember: true },
+        family: {
+          numberOfMembers: 12,
+          containsDisabledMember: true,
+          containsElderlyMember: true,
+          containspupilMember: true,
+        },
         needs: [{ category: NeedCategory.FOOD, priority: 5 }],
         stock: [stock({ quantity: 500 })],
       });
       const [proposal] = best.proposals;
 
       expect(proposal.score).toBe(100);
-      expect(proposal.factors.reduce((s, f) => s + f.contribution, 0)).toBeCloseTo(proposal.score, 1);
+      expect(
+        proposal.factors.reduce((s, f) => s + f.contribution, 0),
+      ).toBeCloseTo(proposal.score, 1);
     });
 
     describe('facteur besoin', () => {
@@ -175,7 +207,9 @@ describe('recommendation-engine', () => {
         [3, 24],
         [5, 40],
       ])('priorité %i -> %f points', (priority, points) => {
-        const [proposal] = run({ needs: [{ category: NeedCategory.FOOD, priority }] }).proposals;
+        const [proposal] = run({
+          needs: [{ category: NeedCategory.FOOD, priority }],
+        }).proposals;
         expect(factor(proposal, 'need').contribution).toBe(points);
       });
 
@@ -189,7 +223,9 @@ describe('recommendation-engine', () => {
     describe('facteur vulnérabilité', () => {
       it('augmente avec le score de la famille', () => {
         const low = run({ family: { numberOfMembers: 1 } }).proposals[0];
-        const high = run({ family: { numberOfMembers: 6, containsDisabledMember: true } }).proposals[0];
+        const high = run({
+          family: { numberOfMembers: 6, containsDisabledMember: true },
+        }).proposals[0];
 
         expect(factor(low, 'vulnerability').contribution).toBe(2);
         expect(factor(high, 'vulnerability').contribution).toBe(14);
@@ -198,14 +234,22 @@ describe('recommendation-engine', () => {
 
       it('sature à 20 points', () => {
         const [proposal] = run({
-          family: { numberOfMembers: 20, containsDisabledMember: true, containsElderlyMember: true },
+          family: {
+            numberOfMembers: 20,
+            containsDisabledMember: true,
+            containsElderlyMember: true,
+          },
         }).proposals;
         expect(factor(proposal, 'vulnerability').contribution).toBe(20);
       });
 
-      it("détaille la composition de la famille dans la raison", () => {
+      it('détaille la composition de la famille dans la raison', () => {
         const [proposal] = run({
-          family: { numberOfMembers: 5, containsDisabledMember: true, containspupilMember: true },
+          family: {
+            numberOfMembers: 5,
+            containsDisabledMember: true,
+            containspupilMember: true,
+          },
         }).proposals;
         const reason = factor(proposal, 'vulnerability').reason;
 
@@ -224,37 +268,58 @@ describe('recommendation-engine', () => {
       });
 
       it('pénalise une aide du même type reçue récemment', () => {
-        const [proposal] = run({ history: [received(AidType.FOOD, 6)] }).proposals;
+        const [proposal] = run({
+          history: [received(AidType.FOOD, 6)],
+        }).proposals;
 
         expect(factor(proposal, 'recency').value).toBe(0.1);
         expect(factor(proposal, 'recency').contribution).toBe(2.5);
-        expect(factor(proposal, 'recency').reason).toContain('il y a 6 jour(s)');
+        expect(factor(proposal, 'recency').reason).toContain(
+          'il y a 6 jour(s)',
+        );
         expect(factor(proposal, 'recency').reason).toContain('récemment');
       });
 
       it('redonne tous les points après 60 jours', () => {
-        const [proposal] = run({ history: [received(AidType.FOOD, 75)] }).proposals;
+        const [proposal] = run({
+          history: [received(AidType.FOOD, 75)],
+        }).proposals;
         expect(factor(proposal, 'recency').contribution).toBe(25);
         expect(factor(proposal, 'recency').reason).toContain('suffisant');
       });
 
       it("ignore les aides d'un autre type", () => {
-        const [proposal] = run({ history: [received(AidType.MEDICINE, 1), received(AidType.FINANCIAL, 2)] }).proposals;
+        const [proposal] = run({
+          history: [
+            received(AidType.MEDICINE, 1),
+            received(AidType.FINANCIAL, 2),
+          ],
+        }).proposals;
         expect(factor(proposal, 'recency').contribution).toBe(25);
       });
 
       it("retient l'aide la plus récente parmi plusieurs et compte celles des 90 derniers jours", () => {
         const [proposal] = run({
-          history: [received(AidType.FOOD, 80), received(AidType.FOOD, 12), received(AidType.FOOD, 200)],
+          history: [
+            received(AidType.FOOD, 80),
+            received(AidType.FOOD, 12),
+            received(AidType.FOOD, 200),
+          ],
         }).proposals;
 
-        expect(factor(proposal, 'recency').reason).toContain('il y a 12 jour(s)');
-        expect(factor(proposal, 'recency').reason).toContain('2 aide(s) de ce type sur les 90 derniers jours');
+        expect(factor(proposal, 'recency').reason).toContain(
+          'il y a 12 jour(s)',
+        );
+        expect(factor(proposal, 'recency').reason).toContain(
+          '2 aide(s) de ce type sur les 90 derniers jours',
+        );
         expect(factor(proposal, 'recency').contribution).toBe(5);
       });
 
-      it("ne traite pas une date dans le futur comme un nombre négatif", () => {
-        const [proposal] = run({ history: [received(AidType.FOOD, -3)] }).proposals;
+      it('ne traite pas une date dans le futur comme un nombre négatif', () => {
+        const [proposal] = run({
+          history: [received(AidType.FOOD, -3)],
+        }).proposals;
         expect(factor(proposal, 'recency').contribution).toBe(0);
       });
     });
@@ -274,7 +339,7 @@ describe('recommendation-engine', () => {
         expect(factor(proposal, 'stock').reason).toContain('insuffisant');
       });
 
-      it("donne 0 point et marque la proposition indisponible sans stock", () => {
+      it('donne 0 point et marque la proposition indisponible sans stock', () => {
         const [proposal] = run({ stock: [] }).proposals;
         expect(factor(proposal, 'stock').contribution).toBe(0);
         expect(proposal.available).toBe(false);
@@ -284,7 +349,10 @@ describe('recommendation-engine', () => {
 
       it("ignore le stock d'un autre type ou à quantité nulle", () => {
         const [proposal] = run({
-          stock: [stock({ aidType: AidType.MEDICINE }), stock({ aidId: 'zero', quantity: 0 })],
+          stock: [
+            stock({ aidType: AidType.MEDICINE }),
+            stock({ aidId: 'zero', quantity: 0 }),
+          ],
         }).proposals;
         expect(proposal.available).toBe(false);
       });
@@ -298,12 +366,16 @@ describe('recommendation-engine', () => {
         }).proposals;
 
         expect(factor(proposal, 'stock').contribution).toBe(15);
-        expect(factor(proposal, 'stock').reason).toContain('6 unité(s) en stock');
+        expect(factor(proposal, 'stock').reason).toContain(
+          '6 unité(s) en stock',
+        );
       });
 
       it('liste au plus 3 articles, du plus fourni au moins fourni, avec leur dépôt', () => {
         const [proposal] = run({
-          stock: [1, 9, 4, 7].map((q) => stock({ aidId: `a${q}`, quantity: q, depositName: `D${q}` })),
+          stock: [1, 9, 4, 7].map((q) =>
+            stock({ aidId: `a${q}`, quantity: q, depositName: `D${q}` }),
+          ),
         }).proposals;
 
         expect(proposal.stockOptions.map((s) => s.quantity)).toEqual([9, 7, 4]);
@@ -318,15 +390,21 @@ describe('recommendation-engine', () => {
             { category: NeedCategory.MEDICAL, priority: 2 },
             { category: NeedCategory.FOOD, priority: 5 },
           ],
-          stock: [stock(), stock({ aidId: 'm', aidType: AidType.MEDICINE, name: 'Insuline' })],
+          stock: [
+            stock(),
+            stock({ aidId: 'm', aidType: AidType.MEDICINE, name: 'Insuline' }),
+          ],
         });
 
-        expect(proposals.map((p) => p.aidType)).toEqual([AidType.FOOD, AidType.MEDICINE]);
+        expect(proposals.map((p) => p.aidType)).toEqual([
+          AidType.FOOD,
+          AidType.MEDICINE,
+        ]);
         expect(proposals.map((p) => p.rank)).toEqual([1, 2]);
         expect(proposals[0].score).toBeGreaterThan(proposals[1].score);
       });
 
-      it("fait passer derrière une proposition sans stock à priorité égale", () => {
+      it('fait passer derrière une proposition sans stock à priorité égale', () => {
         const { proposals } = run({
           needs: [
             { category: NeedCategory.MEDICAL, priority: 3 },
@@ -340,7 +418,7 @@ describe('recommendation-engine', () => {
         expect(proposals[1].available).toBe(false);
       });
 
-      it("fait passer derrière une proposition servie récemment à priorité égale", () => {
+      it('fait passer derrière une proposition servie récemment à priorité égale', () => {
         const { proposals } = run({
           needs: [
             { category: NeedCategory.MEDICAL, priority: 3 },
@@ -353,22 +431,33 @@ describe('recommendation-engine', () => {
         expect(proposals[0].aidType).toBe(AidType.MEDICINE);
       });
 
-      it('regroupe plusieurs besoins sur un même type d\'aide avec la priorité la plus haute', () => {
+      it("regroupe plusieurs besoins sur un même type d'aide avec la priorité la plus haute", () => {
         const { proposals } = run({
           needs: [
             { category: NeedCategory.SHELTER, priority: 2 },
             { category: NeedCategory.FINANCIAL, priority: 5 },
           ],
-          stock: [stock({ aidType: AidType.FINANCIAL }), stock({ aidId: 'o', aidType: AidType.OTHER })],
+          stock: [
+            stock({ aidType: AidType.FINANCIAL }),
+            stock({ aidId: 'o', aidType: AidType.OTHER }),
+          ],
         });
 
-        const financial = proposals.find((p) => p.aidType === AidType.FINANCIAL)!;
-        expect(financial.coveredNeeds).toEqual([NeedCategory.SHELTER, NeedCategory.FINANCIAL]);
+        const financial = proposals.find(
+          (p) => p.aidType === AidType.FINANCIAL,
+        )!;
+        expect(financial.coveredNeeds).toEqual([
+          NeedCategory.SHELTER,
+          NeedCategory.FINANCIAL,
+        ]);
         expect(factor(financial, 'need').contribution).toBe(40);
-        expect(proposals.map((p) => p.aidType).sort()).toEqual([AidType.FINANCIAL, AidType.OTHER]);
+        expect(proposals.map((p) => p.aidType).sort()).toEqual([
+          AidType.FINANCIAL,
+          AidType.OTHER,
+        ]);
       });
 
-      it("donne le même résultat à entrées identiques et ne modifie pas ses entrées", () => {
+      it('donne le même résultat à entrées identiques et ne modifie pas ses entrées', () => {
         const input = {
           family: FAMILY,
           needs: [{ category: NeedCategory.FOOD, priority: 4 }],

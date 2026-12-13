@@ -12,7 +12,16 @@ import { StatsService } from './stats.service';
 import { DashboardCronService } from './dashboard-cron.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Family, Visit, AidDistribution, VisitAidStat, Deposit, DepositStorageStat])],
+  imports: [
+    TypeOrmModule.forFeature([
+      Family,
+      Visit,
+      AidDistribution,
+      VisitAidStat,
+      Deposit,
+      DepositStorageStat,
+    ]),
+  ],
   controllers: [DashboardController],
   providers: [DashboardService, StatsService, DashboardCronService],
   exports: [DashboardService, StatsService],

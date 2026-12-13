@@ -74,21 +74,27 @@ export class DashboardController {
   @Get('time/families')
   getFamiliesOverTime(@Query('months') months?: string) {
     const parsed = months ? Number.parseInt(months, 10) : undefined;
-    return this.service.familiesOverTime(Number.isNaN(parsed) ? undefined : parsed);
+    return this.service.familiesOverTime(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   @Public()
   @Get('time/visits')
   getVisitsOverTime(@Query('months') months?: string) {
     const parsed = months ? Number.parseInt(months, 10) : undefined;
-    return this.service.visitsOverTime(Number.isNaN(parsed) ? undefined : parsed);
+    return this.service.visitsOverTime(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   @Public()
   @Get('time/needy-comparison')
   needyComparison(@Query('months') months?: string) {
     const parsed = months ? Number.parseInt(months, 10) : undefined;
-    return this.service.needyComparison(Number.isNaN(parsed) ? undefined : parsed);
+    return this.service.needyComparison(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   // Aids
@@ -103,7 +109,10 @@ export class DashboardController {
   @Get('aids/city/:city/top/:n')
   getAidTopByCity(@Param('city') city: string, @Param('n') n: string) {
     const parsed = Number.parseInt(n, 10);
-    return this.service.topAidByCity(city, Number.isNaN(parsed) ? undefined : parsed);
+    return this.service.topAidByCity(
+      city,
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   @Public()
@@ -120,16 +129,24 @@ export class DashboardController {
 
   @Public()
   @Get('aids/type-breakdown')
-  getAidTypeBreakdown(@Query('region') region?: string, @Query('limit') limit?: string) {
+  getAidTypeBreakdown(
+    @Query('region') region?: string,
+    @Query('limit') limit?: string,
+  ) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.statsService.getAidTypeBreakdown(region, Number.isNaN(parsed) ? undefined : parsed);
+    return this.statsService.getAidTypeBreakdown(
+      region,
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   @Public()
   @Get('aids/type-breakdown/by-region')
   getAidTypeBreakdownByRegion(@Query('limit') limit?: string) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.statsService.getAidTypeBreakdownByRegion(Number.isNaN(parsed) ? undefined : parsed);
+    return this.statsService.getAidTypeBreakdownByRegion(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   // Families
@@ -143,7 +160,9 @@ export class DashboardController {
   @Get('families/histogram')
   getFamilyHistogram(@Query('months') months?: string) {
     const value = months ? Number.parseInt(months, 10) : undefined;
-    return this.statsService.getNeedyFamiliesHistogram(Number.isNaN(value) ? undefined : value);
+    return this.statsService.getNeedyFamiliesHistogram(
+      Number.isNaN(value) ? undefined : value,
+    );
   }
 
   @Public()
@@ -169,7 +188,9 @@ export class DashboardController {
   @Get('visits/timeline')
   getVisitTimeline(@Query('months') months?: string) {
     const parsed = months ? Number.parseInt(months, 10) : undefined;
-    return this.statsService.getVisitTimeline(Number.isNaN(parsed) ? undefined : parsed);
+    return this.statsService.getVisitTimeline(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   @Public()
@@ -189,7 +210,10 @@ export class DashboardController {
   @Get('deposits/:id/history')
   getDepositHistory(@Param('id') id: string, @Query('limit') limit?: string) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.statsService.getDepositHistory(id, Number.isNaN(parsed) ? undefined : parsed);
+    return this.statsService.getDepositHistory(
+      id,
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 
   // Users
@@ -210,6 +234,8 @@ export class DashboardController {
   @Get('ai/priority-families')
   priorityFamilies(@Query('limit') limit?: string) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.service.priorityFamilies(Number.isNaN(parsed) ? undefined : parsed);
+    return this.service.priorityFamilies(
+      Number.isNaN(parsed) ? undefined : parsed,
+    );
   }
 }

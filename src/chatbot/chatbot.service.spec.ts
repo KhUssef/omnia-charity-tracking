@@ -30,7 +30,13 @@ describe('ChatbotService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ChatbotService,
-        { provide: ConfigService, useValue: { get: (key: string) => (key === 'OPENAI_API_KEY' ? apiKey : undefined) } },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'OPENAI_API_KEY' ? apiKey : undefined,
+          },
+        },
       ],
     }).compile();
 
@@ -55,7 +61,7 @@ describe('ChatbotService', () => {
       expect(await reply(message)).not.toContain(DONATION_MARKER);
     });
 
-    it("renvoie la réponse par défaut pour « pardon » sans clé OpenAI, sans appel réseau", async () => {
+    it('renvoie la réponse par défaut pour « pardon » sans clé OpenAI, sans appel réseau', async () => {
       expect(await reply('pardon')).toContain(FALLBACK_MARKER);
       expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -82,9 +88,12 @@ describe('ChatbotService', () => {
       ['contacts utiles', CONTACT_MARKER],
       ['argenterie ancienne', TRACEABILITY_MARKER],
       ['familiale', FAMILY_MARKER],
-    ])("« %s » ne déclenche pas une réponse par mot partiel", async (message, marker) => {
-      expect(await reply(message)).not.toContain(marker);
-    });
+    ])(
+      '« %s » ne déclenche pas une réponse par mot partiel',
+      async (message, marker) => {
+        expect(await reply(message)).not.toContain(marker);
+      },
+    );
 
     it.each([
       ['Je suis bénévole', VOLUNTEER_MARKER],
@@ -108,12 +117,17 @@ describe('ChatbotService', () => {
       'vulnerabilite',
       "Qu'est-ce qui fait la priorité d'une famille ?",
       "Comment est calculé le score d'une famille ?",
-    ])('« %s » renvoie l\'explication tirée de common/vulnerability-score', async (message) => {
-      expect(await reply(message)).toBe(describeVulnerabilityScore());
-    });
+    ])(
+      "« %s » renvoie l'explication tirée de common/vulnerability-score",
+      async (message) => {
+        expect(await reply(message)).toBe(describeVulnerabilityScore());
+      },
+    );
 
     it("l'emporte sur la réponse générique « famille » quand le score est demandé", async () => {
-      const answer = await reply("Comment est calculé le score d'une famille ?");
+      const answer = await reply(
+        "Comment est calculé le score d'une famille ?",
+      );
 
       expect(answer).not.toContain(FAMILY_MARKER);
       expect(answer).toBe(describeVulnerabilityScore());
@@ -129,8 +143,11 @@ describe('ChatbotService', () => {
       expect(answer).toContain('nombre de personnes du foyer');
     });
 
-    it("donne un exemple chiffré identique au résultat de computeVulnerabilityScore", async () => {
-      const expected = computeVulnerabilityScore({ numberOfMembers: 4, containsElderlyMember: true });
+    it('donne un exemple chiffré identique au résultat de computeVulnerabilityScore', async () => {
+      const expected = computeVulnerabilityScore({
+        numberOfMembers: 4,
+        containsElderlyMember: true,
+      });
 
       expect(await reply('score')).toContain(`obtient un score de ${expected}`);
     });
@@ -153,7 +170,9 @@ describe('ChatbotService', () => {
   });
 
   describe('repli sur OpenAI', () => {
-    const openAiResponse = (content: string) => ({ json: async () => ({ choices: [{ message: { content } }] }) });
+    const openAiResponse = (content: string) => ({
+      json: async () => ({ choices: [{ message: { content } }] }),
+    });
 
     it("n'appelle pas OpenAI quand une règle correspond, même avec une clé configurée", async () => {
       apiKey = 'sk-test';
@@ -163,7 +182,7 @@ describe('ChatbotService', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("appelle OpenAI pour une question hors règles quand une clé est configurée", async () => {
+    it('appelle OpenAI pour une question hors règles quand une clé est configurée', async () => {
       apiKey = 'sk-test';
       fetchMock.mockResolvedValue(openAiResponse('Réponse du modèle'));
 
@@ -175,19 +194,24 @@ describe('ChatbotService', () => {
       expect(options.headers.Authorization).toBe('Bearer sk-test');
     });
 
-    it('transmet à OpenAI les 4 derniers messages de l\'historique puis la question', async () => {
+    it("transmet à OpenAI les 4 derniers messages de l'historique puis la question", async () => {
       apiKey = 'sk-test';
       fetchMock.mockResolvedValue(openAiResponse('ok'));
-      const history = Array.from({ length: 6 }, (_, i) => ({ role: 'user', content: `m${i}` }));
+      const history = Array.from({ length: 6 }, (_, i) => ({
+        role: 'user',
+        content: `m${i}`,
+      }));
 
       await service.chat('Quelle heure est-il ?', history);
 
       const { messages } = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(messages.map((m: { content: string }) => m.content).slice(1)).toEqual(['m2', 'm3', 'm4', 'm5', 'Quelle heure est-il ?']);
+      expect(
+        messages.map((m: { content: string }) => m.content).slice(1),
+      ).toEqual(['m2', 'm3', 'm4', 'm5', 'Quelle heure est-il ?']);
       expect(messages[0].role).toBe('system');
     });
 
-    it("donne au modèle la même explication du score que les règles", async () => {
+    it('donne au modèle la même explication du score que les règles', async () => {
       apiKey = 'sk-test';
       fetchMock.mockResolvedValue(openAiResponse('ok'));
 
@@ -197,7 +221,7 @@ describe('ChatbotService', () => {
       expect(messages[0].content).toContain(describeVulnerabilityScore());
     });
 
-    it('ne s\'appuie pas sur OpenAI pour « pardon » (pas de faux positif vers les dons)', async () => {
+    it("ne s'appuie pas sur OpenAI pour « pardon » (pas de faux positif vers les dons)", async () => {
       apiKey = 'sk-test';
       fetchMock.mockResolvedValue(openAiResponse('Aucun souci !'));
 
@@ -208,16 +232,28 @@ describe('ChatbotService', () => {
     });
 
     it.each([
-      ['une erreur réseau', () => fetchMock.mockRejectedValue(new Error('network down'))],
-      ['une réponse sans choix', () => fetchMock.mockResolvedValue({ json: async () => ({ error: 'quota' }) })],
-    ])('retombe sur la réponse par défaut après %s', async (_label, arrange) => {
-      apiKey = 'sk-test';
-      arrange();
+      [
+        'une erreur réseau',
+        () => fetchMock.mockRejectedValue(new Error('network down')),
+      ],
+      [
+        'une réponse sans choix',
+        () =>
+          fetchMock.mockResolvedValue({
+            json: async () => ({ error: 'quota' }),
+          }),
+      ],
+    ])(
+      'retombe sur la réponse par défaut après %s',
+      async (_label, arrange) => {
+        apiKey = 'sk-test';
+        arrange();
 
-      expect(await reply('Quelle est la météo ?')).toContain(FALLBACK_MARKER);
-    });
+        expect(await reply('Quelle est la météo ?')).toContain(FALLBACK_MARKER);
+      },
+    );
 
-    it("renvoie la réponse par défaut sans clé configurée", async () => {
+    it('renvoie la réponse par défaut sans clé configurée', async () => {
       expect(await reply('Quelle est la météo ?')).toContain(FALLBACK_MARKER);
       expect(fetchMock).not.toHaveBeenCalled();
     });

@@ -1,22 +1,29 @@
-import { IsInt, IsOptional, IsPositive, IsString, IsUUID, MaxLength } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 
 export class UpdateAidDistributionDto {
-	@IsOptional()
-	@IsUUID()
-	aidId?: string;
+  @IsOptional()
+  @IsUUID()
+  aidId?: string;
 
-	@IsOptional()
-	@IsInt()
-	@IsPositive()
-	quantity?: number;
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  quantity?: number;
 
-	@IsOptional()
-	@IsString()
-	@MaxLength(50)
-	unit?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  unit?: string;
 
-	@IsOptional()
-	@IsString()
-	@MaxLength(2000)
-	notes?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }

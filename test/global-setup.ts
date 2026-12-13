@@ -11,7 +11,8 @@ export default async function globalSetup() {
 
   const host = process.env.E2E_DATABASE_HOST || 'localhost';
   const port = parseInt(process.env.E2E_DATABASE_PORT || '3307', 10);
-  const rootPassword = process.env.E2E_DB_ROOT_PASSWORD || process.env.MYSQL_ROOT_PASSWORD;
+  const rootPassword =
+    process.env.E2E_DB_ROOT_PASSWORD || process.env.MYSQL_ROOT_PASSWORD;
   const appUser = process.env.DATABASE_USERNAME;
 
   if (!rootPassword) {
@@ -20,11 +21,18 @@ export default async function globalSetup() {
     );
   }
 
-  const conn = await createConnection({ host, port, user: 'root', password: rootPassword });
+  const conn = await createConnection({
+    host,
+    port,
+    user: 'root',
+    password: rootPassword,
+  });
   try {
     await conn.query('CREATE DATABASE IF NOT EXISTS `omnia_test`');
     if (appUser && appUser !== 'root') {
-      await conn.query("GRANT ALL PRIVILEGES ON `omnia_test`.* TO ?@'%'", [appUser]);
+      await conn.query("GRANT ALL PRIVILEGES ON `omnia_test`.* TO ?@'%'", [
+        appUser,
+      ]);
       await conn.query('FLUSH PRIVILEGES');
     }
   } finally {

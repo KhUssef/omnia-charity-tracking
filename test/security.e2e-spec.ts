@@ -67,9 +67,17 @@ describe("Sécurité de l'API (e2e)", () => {
       const email = `e2e-${role.toLowerCase()}-${SUFFIX}@test.local`;
       emails.push(email);
       await users.save(
-        users.create({ name: `e2e ${role}`, email, password: hash, salt: 'x', role: role as UserRole }),
+        users.create({
+          name: `e2e ${role}`,
+          email,
+          password: hash,
+          salt: 'x',
+          role: role as UserRole,
+        }),
       );
-      const res = await request(app.getHttpServer()).post('/api/auth/login').send({ email, password: PASSWORD });
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email, password: PASSWORD });
       expect(res.status).toBe(201);
       tokens[role] = res.body.accessToken;
     }
@@ -81,7 +89,9 @@ describe("Sécurité de l'API (e2e)", () => {
   });
 
   const call = (method: string, path: string, token?: string) => {
-    const req = (request(app.getHttpServer()) as any)[method](path) as request.Test;
+    const req = (request(app.getHttpServer()) as any)[method](
+      path,
+    ) as request.Test;
     if (token) req.set('Authorization', `Bearer ${token}`);
     return req.send({});
   };
@@ -102,10 +112,13 @@ describe("Sécurité de l'API (e2e)", () => {
       });
     }
 
-    it.each(allowed)('laisse passer le rôle %s (ni 401 ni 403)', async (role) => {
-      const { status } = await call(method, path, tokens[role]);
-      expect([401, 403]).not.toContain(status);
-    });
+    it.each(allowed)(
+      'laisse passer le rôle %s (ni 401 ni 403)',
+      async (role) => {
+        const { status } = await call(method, path, tokens[role]);
+        expect([401, 403]).not.toContain(status);
+      },
+    );
   });
 
   describe('routes publiques', () => {
@@ -118,7 +131,7 @@ describe("Sécurité de l'API (e2e)", () => {
       expect((await call(method, path)).status).toBe(200);
     });
 
-    it("POST /api/chatbot répond sans token et explique le score avec la formule réelle", async () => {
+    it('POST /api/chatbot répond sans token et explique le score avec la formule réelle', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/chatbot')
         .send({ message: "Comment est calculé le score d'une famille ?" });
@@ -129,7 +142,9 @@ describe("Sécurité de l'API (e2e)", () => {
     });
 
     it('POST /api/chatbot ne prend pas « pardon » pour une demande de don', async () => {
-      const res = await request(app.getHttpServer()).post('/api/chatbot').send({ message: 'pardon' });
+      const res = await request(app.getHttpServer())
+        .post('/api/chatbot')
+        .send({ message: 'pardon' });
 
       expect(res.status).toBe(201);
       expect(res.body.reply).not.toContain('faire un don');
@@ -145,9 +160,12 @@ describe("Sécurité de l'API (e2e)", () => {
 
   describe('validation', () => {
     it('rejette un champ inconnu (forbidNonWhitelisted)', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/contact')
-        .send({ name: 'Test', email: 'test@test.local', message: 'Bonjour', extra: 'x' });
+      const res = await request(app.getHttpServer()).post('/api/contact').send({
+        name: 'Test',
+        email: 'test@test.local',
+        message: 'Bonjour',
+        extra: 'x',
+      });
       expect(res.status).toBe(400);
     });
 
@@ -161,7 +179,12 @@ describe("Sécurité de l'API (e2e)", () => {
     it("interdit de choisir son rôle à l'inscription", async () => {
       const res = await request(app.getHttpServer())
         .post('/api/auth/register')
-        .send({ name: 'Evil', email: `evil-${SUFFIX}@test.local`, password: PASSWORD, role: 'ADMIN' });
+        .send({
+          name: 'Evil',
+          email: `evil-${SUFFIX}@test.local`,
+          password: PASSWORD,
+          role: 'ADMIN',
+        });
       expect(res.status).toBe(400);
     });
 
@@ -183,18 +206,30 @@ describe("Sécurité de l'API (e2e)", () => {
 
   describe('secrets JWT', () => {
     const build = (env: Record<string, string | undefined>) =>
-      new ConfigService({ get: (key: string) => env[key] } as unknown as NestConfigService);
+      new ConfigService({
+        get: (key: string) => env[key],
+      } as unknown as NestConfigService);
 
     it('refuse de démarrer sans JWT_SECRET', () => {
-      expect(() => build({ JWT_REFRESH_SECRET: 'r', DATABASE_PASSWORD: 'p' })).toThrow(/JWT_SECRET/);
+      expect(() =>
+        build({ JWT_REFRESH_SECRET: 'r', DATABASE_PASSWORD: 'p' }),
+      ).toThrow(/JWT_SECRET/);
     });
 
     it('refuse de démarrer sans JWT_REFRESH_SECRET', () => {
-      expect(() => build({ JWT_SECRET: 's', DATABASE_PASSWORD: 'p' })).toThrow(/JWT_REFRESH_SECRET/);
+      expect(() => build({ JWT_SECRET: 's', DATABASE_PASSWORD: 'p' })).toThrow(
+        /JWT_REFRESH_SECRET/,
+      );
     });
 
     it('démarre quand les secrets sont présents', () => {
-      expect(() => build({ JWT_SECRET: 's', JWT_REFRESH_SECRET: 'r', DATABASE_PASSWORD: 'p' })).not.toThrow();
+      expect(() =>
+        build({
+          JWT_SECRET: 's',
+          JWT_REFRESH_SECRET: 'r',
+          DATABASE_PASSWORD: 'p',
+        }),
+      ).not.toThrow();
     });
   });
 });

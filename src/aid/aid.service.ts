@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateAidDto } from './dto/create-aid.dto';
@@ -50,7 +54,16 @@ export class AidService {
     const qb = this.aidRepo
       .createQueryBuilder('aid')
       .leftJoinAndSelect('aid.deposit', 'deposit')
-      .select(['aid.id', 'aid.name', 'aid.type', 'aid.quantity', 'aid.description', 'aid.createdAt', 'deposit.id', 'deposit.name']);
+      .select([
+        'aid.id',
+        'aid.name',
+        'aid.type',
+        'aid.quantity',
+        'aid.description',
+        'aid.createdAt',
+        'deposit.id',
+        'deposit.name',
+      ]);
 
     if (search) {
       qb.where('aid.name LIKE :search', { search: `%${search}%` });
@@ -73,7 +86,10 @@ export class AidService {
   }
 
   async update(id: string, dto: UpdateAidDto) {
-    const aid = await this.aidRepo.findOne({ where: { id }, relations: ['deposit'] });
+    const aid = await this.aidRepo.findOne({
+      where: { id },
+      relations: ['deposit'],
+    });
     if (!aid) {
       throw new NotFoundException('Aid not found');
     }
@@ -84,13 +100,18 @@ export class AidService {
     }
 
     const targetDeposit = await this.getDeposit(targetDepositId);
-    const previousDeposit = aid.deposit ? await this.getDeposit(aid.deposit.id) : null;
+    const previousDeposit = aid.deposit
+      ? await this.getDeposit(aid.deposit.id)
+      : null;
 
     const nextQuantity = dto.quantity ?? aid.quantity;
-    const nextRequiresRefrigeration = dto.requiresRefrigeration ?? aid.requiresRefrigeration;
+    const nextRequiresRefrigeration =
+      dto.requiresRefrigeration ?? aid.requiresRefrigeration;
     const nextHumidity = dto.requiredHumidityLevel ?? aid.requiredHumidityLevel;
-    const nextMinTemp = dto.requiredMinTemperatureC ?? aid.requiredMinTemperatureC;
-    const nextMaxTemp = dto.requiredMaxTemperatureC ?? aid.requiredMaxTemperatureC;
+    const nextMinTemp =
+      dto.requiredMinTemperatureC ?? aid.requiredMinTemperatureC;
+    const nextMaxTemp =
+      dto.requiredMaxTemperatureC ?? aid.requiredMaxTemperatureC;
 
     this.ensureDepositSupportsConstraints(targetDeposit, {
       requiresRefrigeration: nextRequiresRefrigeration,
@@ -132,7 +153,10 @@ export class AidService {
   }
 
   async remove(id: string) {
-    const aid = await this.aidRepo.findOne({ where: { id }, relations: ['deposit'] });
+    const aid = await this.aidRepo.findOne({
+      where: { id },
+      relations: ['deposit'],
+    });
     if (!aid) {
       throw new NotFoundException('Aid not found');
     }
@@ -148,12 +172,17 @@ export class AidService {
     return { success: true };
   }
 
-  private async resolveDeposit(depositId: string | undefined, quantity: number) {
+  private async resolveDeposit(
+    depositId: string | undefined,
+    quantity: number,
+  ) {
     if (depositId) {
       return this.getDeposit(depositId);
     }
     const deposits = await this.depositRepo.find({ order: { name: 'ASC' } });
-    const withSpace = deposits.find((d) => d.currentQuantity + quantity <= d.capacity);
+    const withSpace = deposits.find(
+      (d) => d.currentQuantity + quantity <= d.capacity,
+    );
     if (withSpace) {
       return withSpace;
     }
@@ -189,22 +218,33 @@ export class AidService {
     },
   ) {
     if (constraints.requiresRefrigeration && !deposit.isRefrigerated) {
-      throw new BadRequestException('Deposit lacks refrigeration to store this aid');
+      throw new BadRequestException(
+        'Deposit lacks refrigeration to store this aid',
+      );
     }
-    if (constraints.requiredHumidityLevel && deposit.humidityLevel !== constraints.requiredHumidityLevel) {
+    if (
+      constraints.requiredHumidityLevel &&
+      deposit.humidityLevel !== constraints.requiredHumidityLevel
+    ) {
       throw new BadRequestException('Deposit humidity level is incompatible');
     }
     if (
       constraints.requiredMinTemperatureC != null &&
-      (deposit.minTemperatureC == null || deposit.minTemperatureC > constraints.requiredMinTemperatureC)
+      (deposit.minTemperatureC == null ||
+        deposit.minTemperatureC > constraints.requiredMinTemperatureC)
     ) {
-      throw new BadRequestException('Deposit minimum temperature exceeds aid requirement');
+      throw new BadRequestException(
+        'Deposit minimum temperature exceeds aid requirement',
+      );
     }
     if (
       constraints.requiredMaxTemperatureC != null &&
-      (deposit.maxTemperatureC == null || deposit.maxTemperatureC < constraints.requiredMaxTemperatureC)
+      (deposit.maxTemperatureC == null ||
+        deposit.maxTemperatureC < constraints.requiredMaxTemperatureC)
     ) {
-      throw new BadRequestException('Deposit maximum temperature is below aid requirement');
+      throw new BadRequestException(
+        'Deposit maximum temperature is below aid requirement',
+      );
     }
   }
 
@@ -228,6 +268,8 @@ export class AidService {
       return;
     }
     const unique = Array.from(new Set(ids));
-    await Promise.all(unique.map((id) => this.statsService.recordDepositSnapshot(id)));
+    await Promise.all(
+      unique.map((id) => this.statsService.recordDepositSnapshot(id)),
+    );
   }
 }

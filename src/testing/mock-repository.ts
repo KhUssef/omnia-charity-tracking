@@ -3,7 +3,18 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import type { EntityTarget, ObjectLiteral } from 'typeorm';
 
 export type MockRepository = Record<
-  'find' | 'findOne' | 'findOneBy' | 'findAndCount' | 'save' | 'create' | 'remove' | 'softRemove' | 'delete' | 'update' | 'count' | 'createQueryBuilder',
+  | 'find'
+  | 'findOne'
+  | 'findOneBy'
+  | 'findAndCount'
+  | 'save'
+  | 'create'
+  | 'remove'
+  | 'softRemove'
+  | 'delete'
+  | 'update'
+  | 'count'
+  | 'createQueryBuilder',
   jest.Mock
 >;
 

@@ -5,7 +5,11 @@ import { Family } from '../family/entities/family.entity';
 import { AidDistribution } from '../aid-distribution/entities/aid-distribution.entity';
 import { Aid } from '../aid/entities/aid.entity';
 import { AidType } from '../aid/aid.types';
-import { buildRecommendation, HistoryEntry, StockEntry } from './recommendation-engine';
+import {
+  buildRecommendation,
+  HistoryEntry,
+  StockEntry,
+} from './recommendation-engine';
 
 @Injectable()
 export class AiRecommendationService {
@@ -23,12 +27,18 @@ export class AiRecommendationService {
 
   /** `now` est injectable pour rendre le calcul reproductible en test. */
   async getRecommendations(familyId: string, now: Date = new Date()) {
-    const family = await this.familyRepo.findOne({ where: { id: familyId }, relations: ['needs'] });
+    const family = await this.familyRepo.findOne({
+      where: { id: familyId },
+      relations: ['needs'],
+    });
     if (!family) {
       throw new NotFoundException('Family not found');
     }
 
-    const [history, stock] = await Promise.all([this.loadHistory(familyId), this.loadStock()]);
+    const [history, stock] = await Promise.all([
+      this.loadHistory(familyId),
+      this.loadStock(),
+    ]);
 
     const result = buildRecommendation({
       family,
@@ -74,7 +84,10 @@ export class AiRecommendationService {
 
   /** Articles en stock (quantité > 0) avec le dépôt qui les contient. */
   private async loadStock(): Promise<StockEntry[]> {
-    const aids = await this.aidRepo.find({ where: { quantity: MoreThan(0) }, relations: ['deposit'] });
+    const aids = await this.aidRepo.find({
+      where: { quantity: MoreThan(0) },
+      relations: ['deposit'],
+    });
     return aids.map((aid) => ({
       aidId: aid.id,
       name: aid.name,

@@ -24,8 +24,21 @@ export class TraceabilityService {
 
   async getTraceability(aidId?: string): Promise<TraceabilityNode[]> {
     const aids = aidId
-      ? await this.aidRepository.find({ where: { id: aidId }, relations: ['distributions', 'distributions.visit', 'distributions.visit.families'] })
-      : await this.aidRepository.find({ relations: ['distributions', 'distributions.visit', 'distributions.visit.families'] });
+      ? await this.aidRepository.find({
+          where: { id: aidId },
+          relations: [
+            'distributions',
+            'distributions.visit',
+            'distributions.visit.families',
+          ],
+        })
+      : await this.aidRepository.find({
+          relations: [
+            'distributions',
+            'distributions.visit',
+            'distributions.visit.families',
+          ],
+        });
 
     if (aids.length === 0) {
       // Return mock data for demo
@@ -106,7 +119,9 @@ export class TraceabilityService {
         id: dist.id,
         type: 'distribution' as const,
         name: `Distribution ${dist.id.slice(0, 6)}`,
-        date: dist.createdAt ? new Date(dist.createdAt).toISOString() : undefined,
+        date: dist.createdAt
+          ? new Date(dist.createdAt).toISOString()
+          : undefined,
         details: `Quantité: ${dist.quantity}`,
         children: dist.visit
           ? [

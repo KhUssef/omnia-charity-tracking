@@ -11,8 +11,10 @@ export class ConfigService {
   // L'application refuse de démarrer si un secret obligatoire est absent (aucune valeur par défaut)
   private assertRequiredEnv() {
     const missing: string[] = [];
-    if (!this.configService.get<string>('JWT_SECRET')) missing.push('JWT_SECRET');
-    if (!this.configService.get<string>('JWT_REFRESH_SECRET')) missing.push('JWT_REFRESH_SECRET');
+    if (!this.configService.get<string>('JWT_SECRET'))
+      missing.push('JWT_SECRET');
+    if (!this.configService.get<string>('JWT_REFRESH_SECRET'))
+      missing.push('JWT_REFRESH_SECRET');
     if (
       !this.configService.get<string>('DATABASE_PASSWORD') &&
       !this.configService.get<string>('MYSQLPASSWORD') &&
@@ -29,8 +31,8 @@ export class ConfigService {
 
   get<T>(key: string): T {
     const val = this.configService.get<string>(key);
-    if(!val) {
-        throw new Error(`Key ${key} not found in the configuration`);
+    if (!val) {
+      throw new Error(`Key ${key} not found in the configuration`);
     }
     return val as T;
   }
@@ -38,26 +40,31 @@ export class ConfigService {
   getDatabaseConfig(): DatabaseConfig {
     // Supporte les variables custom (DATABASE_*) et celles de Railway/MySQL (MYSQL*)
     return {
-      host: this.configService.get<string>('DATABASE_HOST')
-        || this.configService.get<string>('MYSQLHOST')
-        || this.configService.get<string>('MYSQL_HOST')
-        || 'localhost',
-      port: this.configService.get<number>('DATABASE_PORT')
-        || this.configService.get<number>('MYSQLPORT')
-        || this.configService.get<number>('MYSQL_PORT')
-        || 3306,
-      username: this.configService.get<string>('DATABASE_USERNAME')
-        || this.configService.get<string>('MYSQLUSER')
-        || this.configService.get<string>('MYSQL_USER')
-        || 'newuser',
-      password: this.configService.get<string>('DATABASE_PASSWORD')
-        || this.configService.get<string>('MYSQLPASSWORD')
-        || this.configService.get<string>('MYSQL_PASSWORD')
-        || '',
-      database: this.configService.get<string>('DATABASE_NAME')
-        || this.configService.get<string>('MYSQLDATABASE')
-        || this.configService.get<string>('MYSQL_DATABASE')
-        || 'omnia',
+      host:
+        this.configService.get<string>('DATABASE_HOST') ||
+        this.configService.get<string>('MYSQLHOST') ||
+        this.configService.get<string>('MYSQL_HOST') ||
+        'localhost',
+      port:
+        this.configService.get<number>('DATABASE_PORT') ||
+        this.configService.get<number>('MYSQLPORT') ||
+        this.configService.get<number>('MYSQL_PORT') ||
+        3306,
+      username:
+        this.configService.get<string>('DATABASE_USERNAME') ||
+        this.configService.get<string>('MYSQLUSER') ||
+        this.configService.get<string>('MYSQL_USER') ||
+        'newuser',
+      password:
+        this.configService.get<string>('DATABASE_PASSWORD') ||
+        this.configService.get<string>('MYSQLPASSWORD') ||
+        this.configService.get<string>('MYSQL_PASSWORD') ||
+        '',
+      database:
+        this.configService.get<string>('DATABASE_NAME') ||
+        this.configService.get<string>('MYSQLDATABASE') ||
+        this.configService.get<string>('MYSQL_DATABASE') ||
+        'omnia',
     };
   }
 
@@ -65,8 +72,10 @@ export class ConfigService {
     return {
       jwtSecret: this.configService.getOrThrow<string>('JWT_SECRET'),
       jwtExpiration: this.configService.get<string>('JWT_EXPIRATION') || '1h',
-      jwtRefreshSecret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
-      jwtRefreshExpiration: this.configService.get<string>('JWT_REFRESH_EXPIRATION') || '7d',
+      jwtRefreshSecret:
+        this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      jwtRefreshExpiration:
+        this.configService.get<string>('JWT_REFRESH_EXPIRATION') || '7d',
     };
   }
 
@@ -78,5 +87,3 @@ export class ConfigService {
     };
   }
 }
-
-

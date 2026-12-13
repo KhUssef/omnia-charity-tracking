@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { FamilyService } from './family.service';
 import { CreateFamilyDto } from './dto/create-family.dto';
 import { UpdateFamilyDto } from './dto/update-family.dto';
@@ -8,7 +18,7 @@ import { UpsertFamilyNeedsDto } from './dto/upsert-family-needs.dto';
 
 @Controller('family')
 export class FamilyController {
-  constructor(private readonly familyService: FamilyService) { }
+  constructor(private readonly familyService: FamilyService) {}
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
   @Post()
   create(@Body() createFamilyDto: CreateFamilyDto) {
@@ -49,7 +59,10 @@ export class FamilyController {
 
   @Patch(':id')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() updateFamilyDto: UpdateFamilyDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateFamilyDto: UpdateFamilyDto,
+  ) {
     return this.familyService.update(id, updateFamilyDto);
   }
 
@@ -61,7 +74,10 @@ export class FamilyController {
 
   @Patch(':id/needs')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  upsertNeeds(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpsertFamilyNeedsDto) {
+  upsertNeeds(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpsertFamilyNeedsDto,
+  ) {
     return this.familyService.upsertNeeds(id, dto);
   }
 

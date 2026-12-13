@@ -44,7 +44,9 @@ export class LocationService {
     longitude: number,
     language = 'en',
   ): Promise<{ city: string | null; region: string | null }> {
-    const url = new URL(this.configService.getGoogleMapsConfig().geocodeBaseUrl);
+    const url = new URL(
+      this.configService.getGoogleMapsConfig().geocodeBaseUrl,
+    );
     url.searchParams.set('lat', String(latitude));
     url.searchParams.set('lon', String(longitude));
     url.searchParams.set('format', 'json');
@@ -57,9 +59,11 @@ export class LocationService {
       },
     });
     if (!response.ok) {
-      throw new InternalServerErrorException('Failed to call Nominatim service');
+      throw new InternalServerErrorException(
+        'Failed to call Nominatim service',
+      );
     }
-    
+
     const data: any = await response.json();
 
     if (!data.address) {
@@ -77,17 +81,19 @@ export class LocationService {
 
     let city = address.city || address.town || address.village || null;
     let region = address.state || address.region || address.county || null;
-    if(!city){
+    if (!city) {
       city = region;
     }
-    if(!region){
+    if (!region) {
       region = city;
     }
     return { city, region };
   }
 
   async upsertCityBoundary(dto: UpsertCityBoundaryDto) {
-    let boundary = await this.cityBoundaryRepo.findOne({ where: { city: dto.city } });
+    let boundary = await this.cityBoundaryRepo.findOne({
+      where: { city: dto.city },
+    });
 
     if (!boundary) {
       boundary = this.cityBoundaryRepo.create({

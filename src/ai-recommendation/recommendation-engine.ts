@@ -137,7 +137,10 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const clampPriority = (priority: number) =>
-  Math.min(MAX_NEED_PRIORITY, Math.max(1, Math.round(Number.isFinite(priority) ? priority : 1)));
+  Math.min(
+    MAX_NEED_PRIORITY,
+    Math.max(1, Math.round(Number.isFinite(priority) ? priority : 1)),
+  );
 
 export function needValue(priority: number) {
   return clampPriority(priority) / MAX_NEED_PRIORITY;
@@ -159,14 +162,20 @@ export function stockValue(available: number, needed: number) {
 }
 
 /** Une unité par personne, modulée par la priorité (3/5 = une unité par personne). */
-export function suggestedQuantity(numberOfMembers: number | null | undefined, priority: number) {
+export function suggestedQuantity(
+  numberOfMembers: number | null | undefined,
+  priority: number,
+) {
   const members = Math.max(1, numberOfMembers ?? 1);
   return Math.max(1, Math.ceil((members * clampPriority(priority)) / 3));
 }
 
 function vulnerabilityDetails(family: EngineFamily) {
-  const parts: string[] = [`${Math.max(0, family.numberOfMembers ?? 0)} membre(s)`];
-  if (family.containsDisabledMember) parts.push('membre en situation de handicap');
+  const parts: string[] = [
+    `${Math.max(0, family.numberOfMembers ?? 0)} membre(s)`,
+  ];
+  if (family.containsDisabledMember)
+    parts.push('membre en situation de handicap');
   if (family.containsElderlyMember) parts.push('personne âgée');
   if (family.containspupilMember) parts.push('enfant scolarisé');
   return parts.join(', ');
@@ -176,10 +185,22 @@ function daysBetween(from: Date, to: Date) {
   return Math.max(0, Math.floor((to.getTime() - from.getTime()) / MS_PER_DAY));
 }
 
-function makeFactor(key: FactorKey, label: string, value: number, reason: string): ExplainedFactor {
+function makeFactor(
+  key: FactorKey,
+  label: string,
+  value: number,
+  reason: string,
+): ExplainedFactor {
   const weight = FACTOR_WEIGHTS[key];
   const rounded = round2(value);
-  return { key, label, weight, value: rounded, contribution: round1(weight * rounded), reason };
+  return {
+    key,
+    label,
+    weight,
+    value: rounded,
+    contribution: round1(weight * rounded),
+    reason,
+  };
 }
 
 export function buildRecommendation(input: {
@@ -214,70 +235,101 @@ export function buildRecommendation(input: {
     }
   }
 
-  const proposals = Array.from(byAidType.entries()).map(([aidType, matchingNeeds]) => {
-    const priority = Math.max(...matchingNeeds.map((n) => clampPriority(n.priority)));
-    const coveredNeeds = Array.from(new Set(matchingNeeds.map((n) => n.category)));
-    const typeLabel = AID_TYPE_LABELS[aidType];
+  const proposals = Array.from(byAidType.entries()).map(
+    ([aidType, matchingNeeds]) => {
+      const priority = Math.max(
+        ...matchingNeeds.map((n) => clampPriority(n.priority)),
+      );
+      const coveredNeeds = Array.from(
+        new Set(matchingNeeds.map((n) => n.category)),
+      );
+      const typeLabel = AID_TYPE_LABELS[aidType];
 
-    // Facteur 1 : besoins déclarés
-    const needFactor = makeFactor(
-      'need',
-      'Besoin déclaré',
-      needValue(priority),
-      `${coveredNeeds.map((c) => `« ${NEED_LABELS[c]} »`).join(', ')} : priorité ${priority}/${MAX_NEED_PRIORITY}.`,
-    );
+      // Facteur 1 : besoins déclarés
+      const needFactor = makeFactor(
+        'need',
+        'Besoin déclaré',
+        needValue(priority),
+        `${coveredNeeds.map((c) => `« ${NEED_LABELS[c]} »`).join(', ')} : priorité ${priority}/${MAX_NEED_PRIORITY}.`,
+      );
 
-    // Facteur 2 : vulnérabilité de la famille
-    const vulnerabilityFactor = makeFactor(
-      'vulnerability',
-      'Vulnérabilité',
-      vulnerabilityValue(vulnerabilityScore),
-      `Score de vulnérabilité ${vulnerabilityScore} (saturé à ${VULNERABILITY_SATURATION}) : ${vulnerabilityDetails(family)}.`,
-    );
+      // Facteur 2 : vulnérabilité de la famille
+      const vulnerabilityFactor = makeFactor(
+        'vulnerability',
+        'Vulnérabilité',
+        vulnerabilityValue(vulnerabilityScore),
+        `Score de vulnérabilité ${vulnerabilityScore} (saturé à ${VULNERABILITY_SATURATION}) : ${vulnerabilityDetails(family)}.`,
+      );
 
-    // Facteur 3 : date et type des aides déjà reçues
-    const received = history
-      .filter((h) => h.aidType === aidType)
-      .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
-    const lastReceived = received[0]?.receivedAt ?? null;
-    const daysSince = lastReceived ? daysBetween(lastReceived, now) : null;
-    const recentCount = received.filter((h) => daysBetween(h.receivedAt, now) <= RECENT_WINDOW_DAYS).length;
-    const recencyReason =
-      daysSince === null
-        ? `Aucune aide de type « ${typeLabel} » reçue jusqu'ici.`
-        : `Dernière aide de type « ${typeLabel} » il y a ${daysSince} jour(s) ; ${recentCount} aide(s) de ce type sur les ${RECENT_WINDOW_DAYS} derniers jours` +
-          (daysSince >= RECENCY_SATURATION_DAYS ? ' : le délai est suffisant.' : ` : récemment servie (saturation à ${RECENCY_SATURATION_DAYS} jours).`);
-    const recencyFactor = makeFactor('recency', 'Aides déjà reçues', recencyValue(daysSince), recencyReason);
+      // Facteur 3 : date et type des aides déjà reçues
+      const received = history
+        .filter((h) => h.aidType === aidType)
+        .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
+      const lastReceived = received[0]?.receivedAt ?? null;
+      const daysSince = lastReceived ? daysBetween(lastReceived, now) : null;
+      const recentCount = received.filter(
+        (h) => daysBetween(h.receivedAt, now) <= RECENT_WINDOW_DAYS,
+      ).length;
+      const recencyReason =
+        daysSince === null
+          ? `Aucune aide de type « ${typeLabel} » reçue jusqu'ici.`
+          : `Dernière aide de type « ${typeLabel} » il y a ${daysSince} jour(s) ; ${recentCount} aide(s) de ce type sur les ${RECENT_WINDOW_DAYS} derniers jours` +
+            (daysSince >= RECENCY_SATURATION_DAYS
+              ? ' : le délai est suffisant.'
+              : ` : récemment servie (saturation à ${RECENCY_SATURATION_DAYS} jours).`);
+      const recencyFactor = makeFactor(
+        'recency',
+        'Aides déjà reçues',
+        recencyValue(daysSince),
+        recencyReason,
+      );
 
-    // Facteur 4 : stock des dépôts
-    const quantity = suggestedQuantity(family.numberOfMembers, priority);
-    const stockOptions = stock
-      .filter((s) => s.aidType === aidType && s.quantity > 0)
-      .sort((a, b) => b.quantity - a.quantity);
-    const available = stockOptions.reduce((sum, s) => sum + s.quantity, 0);
-    const best = stockOptions[0];
-    const stockReason =
-      available === 0
-        ? `Aucun stock d'aide de type « ${typeLabel} » dans les dépôts : à réapprovisionner avant distribution.`
-        : `${available} unité(s) en stock pour ${quantity} suggérée(s)` +
-          (best ? `, dont ${best.quantity} « ${best.name} »${best.depositName ? ` (${best.depositName})` : ''}` : '') +
-          (available < quantity ? ' : stock insuffisant pour couvrir la quantité suggérée.' : '.');
-    const stockFactor = makeFactor('stock', 'Stock des dépôts', stockValue(available, quantity), stockReason);
+      // Facteur 4 : stock des dépôts
+      const quantity = suggestedQuantity(family.numberOfMembers, priority);
+      const stockOptions = stock
+        .filter((s) => s.aidType === aidType && s.quantity > 0)
+        .sort((a, b) => b.quantity - a.quantity);
+      const available = stockOptions.reduce((sum, s) => sum + s.quantity, 0);
+      const best = stockOptions[0];
+      const stockReason =
+        available === 0
+          ? `Aucun stock d'aide de type « ${typeLabel} » dans les dépôts : à réapprovisionner avant distribution.`
+          : `${available} unité(s) en stock pour ${quantity} suggérée(s)` +
+            (best
+              ? `, dont ${best.quantity} « ${best.name} »${best.depositName ? ` (${best.depositName})` : ''}`
+              : '') +
+            (available < quantity
+              ? ' : stock insuffisant pour couvrir la quantité suggérée.'
+              : '.');
+      const stockFactor = makeFactor(
+        'stock',
+        'Stock des dépôts',
+        stockValue(available, quantity),
+        stockReason,
+      );
 
-    const factors = [needFactor, vulnerabilityFactor, recencyFactor, stockFactor];
-    return {
-      aidType,
-      score: round1(factors.reduce((sum, f) => sum + f.contribution, 0)),
-      suggestedQuantity: quantity,
-      available: available > 0,
-      coveredNeeds,
-      factors,
-      reasons: factors.map((f) => f.reason),
-      stockOptions: stockOptions.slice(0, 3),
-    };
-  });
+      const factors = [
+        needFactor,
+        vulnerabilityFactor,
+        recencyFactor,
+        stockFactor,
+      ];
+      return {
+        aidType,
+        score: round1(factors.reduce((sum, f) => sum + f.contribution, 0)),
+        suggestedQuantity: quantity,
+        available: available > 0,
+        coveredNeeds,
+        factors,
+        reasons: factors.map((f) => f.reason),
+        stockOptions: stockOptions.slice(0, 3),
+      };
+    },
+  );
 
-  proposals.sort((a, b) => b.score - a.score || a.aidType.localeCompare(b.aidType));
+  proposals.sort(
+    (a, b) => b.score - a.score || a.aidType.localeCompare(b.aidType),
+  );
 
   return {
     vulnerabilityScore,

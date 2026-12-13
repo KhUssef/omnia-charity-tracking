@@ -1,4 +1,3 @@
-
 /*
   responsable for loading and providing configuration settings throughout the application
 
@@ -17,8 +16,8 @@ import * as path from 'path';
 @Module({
   imports: [
     NestConfigModule.forRoot({
-      isGlobal: true, 
-      envFilePath: path.resolve(__dirname, '../../.env'), 
+      isGlobal: true,
+      envFilePath: path.resolve(__dirname, '../../.env'),
     }),
   ],
   providers: [ConfigService],

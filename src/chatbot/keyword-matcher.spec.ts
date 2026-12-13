@@ -53,7 +53,9 @@ describe('containsKeyword', () => {
 
     it('reconnaît un mot-clé en début, au milieu et en fin de phrase', () => {
       expect(containsKeyword('score de la famille', ['score'])).toBe(true);
-      expect(containsKeyword('quel est le score de la famille', ['score'])).toBe(true);
+      expect(
+        containsKeyword('quel est le score de la famille', ['score']),
+      ).toBe(true);
       expect(containsKeyword('quel est son score', ['score'])).toBe(true);
     });
 
@@ -80,14 +82,14 @@ describe('containsKeyword', () => {
   });
 
   describe('formes fléchies', () => {
-    it("ne devine pas les pluriels : ils doivent figurer dans la liste", () => {
+    it('ne devine pas les pluriels : ils doivent figurer dans la liste', () => {
       expect(containsKeyword('mes dons', ['don'])).toBe(false);
       expect(containsKeyword('mes dons', ['don', 'dons'])).toBe(true);
     });
   });
 
   describe('plusieurs mots-clés et cas limites', () => {
-    it('est vrai dès que l\'un des mots-clés correspond', () => {
+    it("est vrai dès que l'un des mots-clés correspond", () => {
       expect(containsKeyword('je veux donner', ['don', 'donner'])).toBe(true);
     });
 
@@ -103,12 +105,18 @@ describe('containsKeyword', () => {
     });
 
     it('prend un mot-clé composé comme une suite de mots entiers', () => {
-      expect(containsKeyword('je voudrais faire un don', ['faire un don'])).toBe(true);
-      expect(containsKeyword('je voudrais faire undon', ['faire un don'])).toBe(false);
+      expect(
+        containsKeyword('je voudrais faire un don', ['faire un don']),
+      ).toBe(true);
+      expect(containsKeyword('je voudrais faire undon', ['faire un don'])).toBe(
+        false,
+      );
     });
 
     it("traite les caractères spéciaux d'expression régulière littéralement", () => {
-      expect(() => containsKeyword('a+b', ['a+b', '(', '[', '.*'])).not.toThrow();
+      expect(() =>
+        containsKeyword('a+b', ['a+b', '(', '[', '.*']),
+      ).not.toThrow();
       expect(containsKeyword('abc', ['.*'])).toBe(false);
       expect(containsKeyword('a+b', ['a+b'])).toBe(true);
     });

@@ -23,11 +23,11 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
-	@Public()
-	@Post('refresh')
-	refresh(@Body() dto: RefreshDto) {
-		return this.authService.refresh(dto.refreshToken);
-	}
+  @Public()
+  @Post('refresh')
+  refresh(@Body() dto: RefreshDto) {
+    return this.authService.refresh(dto.refreshToken);
+  }
 
   @Get('me')
   me(@ConnectedUser() user: JwtPayload) {

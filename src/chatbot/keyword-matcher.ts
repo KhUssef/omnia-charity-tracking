@@ -7,20 +7,23 @@
  */
 
 export function normalizeText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Vrai si l'un des mots-clés apparaît dans `text` comme mot entier (ou suite de mots entiers). */
-export function containsKeyword(text: string, keywords: readonly string[]): boolean {
+export function containsKeyword(
+  text: string,
+  keywords: readonly string[],
+): boolean {
   const haystack = normalizeText(text);
   return keywords.some((keyword) => {
     const needle = normalizeText(keyword).trim();
     if (!needle) return false;
-    return new RegExp(`(?<![a-z0-9])${escapeRegExp(needle)}(?![a-z0-9])`).test(haystack);
+    return new RegExp(`(?<![a-z0-9])${escapeRegExp(needle)}(?![a-z0-9])`).test(
+      haystack,
+    );
   });
 }

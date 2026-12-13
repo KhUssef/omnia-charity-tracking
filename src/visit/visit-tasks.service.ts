@@ -65,9 +65,10 @@ export class VisitTasksService {
       if (!shouldActivate) {
         continue;
       }
-      if(visit.users.length === 0){
+      if (visit.users.length === 0) {
         visit.isActive = true;
-        await this.visitRepo.save(visit);}
+        await this.visitRepo.save(visit);
+      }
 
       for (const user of visit.users) {
         // Ensure the user has at most one active visit:

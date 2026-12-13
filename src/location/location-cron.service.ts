@@ -21,7 +21,8 @@ interface NominatimBoundaryResponse {
 @Injectable()
 export class LocationCronService {
   private readonly logger = new Logger(LocationCronService.name);
-  private static readonly NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
+  private static readonly NOMINATIM_SEARCH_URL =
+    'https://nominatim.openstreetmap.org/search';
 
   constructor(
     @InjectRepository(Location)
@@ -60,7 +61,10 @@ export class LocationCronService {
         this.cityBoundaryRepo.create({
           city,
           region:
-            boundary.address?.state || boundary.address?.region || boundary.address?.county || null,
+            boundary.address?.state ||
+            boundary.address?.region ||
+            boundary.address?.county ||
+            null,
           countryCode: boundary.address?.country_code?.toUpperCase() ?? null,
           geojson: boundary.geojson,
           bbox: this.parseBoundingBox(boundary.boundingbox),
@@ -87,12 +91,18 @@ export class LocationCronService {
     });
 
     if (!response.ok) {
-      this.logger.error(`Failed to fetch boundary for ${city}: ${response.statusText}`);
+      this.logger.error(
+        `Failed to fetch boundary for ${city}: ${response.statusText}`,
+      );
       return null;
     }
 
     const payload = (await response.json()) as NominatimBoundaryResponse[];
-    if (!Array.isArray(payload) || payload.length === 0 || !payload[0]?.geojson) {
+    if (
+      !Array.isArray(payload) ||
+      payload.length === 0 ||
+      !payload[0]?.geojson
+    ) {
       return null;
     }
 
@@ -103,7 +113,12 @@ export class LocationCronService {
     if (!Array.isArray(values) || values.length !== 4) {
       return null;
     }
-    return values.map((value) => Number.parseFloat(value)) as [number, number, number, number];
+    return values.map((value) => Number.parseFloat(value)) as [
+      number,
+      number,
+      number,
+      number,
+    ];
   }
 
   private sleep(ms: number) {

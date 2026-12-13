@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { AidDistributionService } from './aid-distribution.service';
 import { CreateAidDistributionDto } from './dto/create-aid-distribution.dto';
 import { UpdateAidDistributionDto } from './dto/update-aid-distribution.dto';
@@ -9,7 +18,9 @@ import { UserRole } from '../user/entities/user.entity';
 
 @Controller('aid-distribution')
 export class AidDistributionController {
-  constructor(private readonly aidDistributionService: AidDistributionService) {}
+  constructor(
+    private readonly aidDistributionService: AidDistributionService,
+  ) {}
 
   // Create a distribution: admin assigns to a family, employee uses current visit
   @Post()
@@ -18,7 +29,10 @@ export class AidDistributionController {
     @ConnectedUser() user: JwtPayload,
     @Body() createAidDistributionDto: CreateAidDistributionDto,
   ) {
-    return this.aidDistributionService.create(user.sub, createAidDistributionDto);
+    return this.aidDistributionService.create(
+      user.sub,
+      createAidDistributionDto,
+    );
   }
 
   @Get()
@@ -51,7 +65,10 @@ export class AidDistributionController {
   // Update a distribution
   @Patch(':id')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() updateAidDistributionDto: UpdateAidDistributionDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateAidDistributionDto: UpdateAidDistributionDto,
+  ) {
     return this.aidDistributionService.update(id, updateAidDistributionDto);
   }
 

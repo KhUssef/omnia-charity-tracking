@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Raw, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -17,7 +22,9 @@ export class UserService {
   ) {}
 
   async createEmployee(createUserDto: CreateUserDto) {
-    const existing = await this.userRepo.findOne({ where: { email: createUserDto.email } });
+    const existing = await this.userRepo.findOne({
+      where: { email: createUserDto.email },
+    });
     if (existing) {
       throw new ConflictException('Email already in use');
     }
@@ -43,11 +50,16 @@ export class UserService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
-    const visit = await this.visitRepo.findOne({ where: { id: visitId }, relations: ['users'] });
+    const visit = await this.visitRepo.findOne({
+      where: { id: visitId },
+      relations: ['users'],
+    });
     if (!visit) throw new NotFoundException('Visit not found');
 
     // clear other active visits for this user
-    const otherActive = await this.visitRepo.find({ where: { isActive: true, users: { id: user.id } } });
+    const otherActive = await this.visitRepo.find({
+      where: { isActive: true, users: { id: user.id } },
+    });
     for (const other of otherActive) {
       other.isActive = false;
       await this.visitRepo.save(other);
@@ -78,15 +90,19 @@ export class UserService {
 
     const where = normalized
       ? [
-        {
-          role: UserRole.EMPLOYEE,
-          name: Raw((alias) => `LOWER(${alias}) LIKE :name`, { name: `%${normalized}%` }),
-        },
-        {
-          role: UserRole.EMPLOYEE,
-          email: Raw((alias) => `LOWER(${alias}) LIKE :email`, { email: `%${normalized}%` }),
-        },
-      ]
+          {
+            role: UserRole.EMPLOYEE,
+            name: Raw((alias) => `LOWER(${alias}) LIKE :name`, {
+              name: `%${normalized}%`,
+            }),
+          },
+          {
+            role: UserRole.EMPLOYEE,
+            email: Raw((alias) => `LOWER(${alias}) LIKE :email`, {
+              email: `%${normalized}%`,
+            }),
+          },
+        ]
       : { role: UserRole.EMPLOYEE };
 
     return this.userRepo.find({
@@ -115,7 +131,16 @@ export class UserService {
 
   async findAll() {
     return this.userRepo.find({
-      select: ['id', 'name', 'email', 'role', 'phone', 'isActive', 'isEmailValidated', 'createdAt'],
+      select: [
+        'id',
+        'name',
+        'email',
+        'role',
+        'phone',
+        'isActive',
+        'isEmailValidated',
+        'createdAt',
+      ],
       order: { createdAt: 'DESC' },
     });
   }
@@ -134,12 +159,17 @@ export class UserService {
     return profile;
   }
 
-  async changePassword(userId: string, oldPassword: string, newPassword: string) {
+  async changePassword(
+    userId: string,
+    oldPassword: string,
+    newPassword: string,
+  ) {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
     const isValid = await bcrypt.compare(oldPassword, user.password);
-    if (!isValid) throw new BadRequestException('Ancien mot de passe incorrect');
+    if (!isValid)
+      throw new BadRequestException('Ancien mot de passe incorrect');
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);

@@ -28,8 +28,12 @@ const simulationConfig: SimulationConfig = {
   daysBetweenVisits: readNumericEnv('SIM_DAYS_BETWEEN', 10),
   minDistributions: readNumericEnv('SIM_MIN_DISTRIBUTIONS', 8),
   maxDistributions: readNumericEnv('SIM_MAX_DISTRIBUTIONS', 18),
-  fakerSeed: process.env.SIM_RANDOM_SEED ? Number(process.env.SIM_RANDOM_SEED) : undefined,
-  baseDate: process.env.SIM_BASE_DATE ? new Date(process.env.SIM_BASE_DATE) : subtractMonths(new Date(), 6),
+  fakerSeed: process.env.SIM_RANDOM_SEED
+    ? Number(process.env.SIM_RANDOM_SEED)
+    : undefined,
+  baseDate: process.env.SIM_BASE_DATE
+    ? new Date(process.env.SIM_BASE_DATE)
+    : subtractMonths(new Date(), 6),
   minAidCatalog: readNumericEnv('SIM_MIN_AIDS', 18),
 };
 
@@ -38,13 +42,41 @@ if (Number.isFinite(simulationConfig.fakerSeed)) {
   console.log(`Using faker random seed: ${simulationConfig.fakerSeed}`);
 }
 
-const unitOptions = ['kg', 'liters', 'boxes', 'kits', 'packs', 'vouchers', 'blankets', 'envelopes', 'prepaid-cards'];
+const unitOptions = [
+  'kg',
+  'liters',
+  'boxes',
+  'kits',
+  'packs',
+  'vouchers',
+  'blankets',
+  'envelopes',
+  'prepaid-cards',
+];
 
-const aidCatalogTemplates: Array<{ name: string; type: AidType; requiresRefrigeration?: boolean; minTemp?: number; maxTemp?: number }> = [
+const aidCatalogTemplates: Array<{
+  name: string;
+  type: AidType;
+  requiresRefrigeration?: boolean;
+  minTemp?: number;
+  maxTemp?: number;
+}> = [
   { name: 'Staple Food Parcel', type: AidType.FOOD },
   { name: 'Nutrition Support Kit', type: AidType.FOOD },
-  { name: 'Emergency Medical Pack', type: AidType.MEDICINE, requiresRefrigeration: true, minTemp: 2, maxTemp: 8 },
-  { name: 'Chronic Care Medication Set', type: AidType.MEDICINE, requiresRefrigeration: true, minTemp: 2, maxTemp: 8 },
+  {
+    name: 'Emergency Medical Pack',
+    type: AidType.MEDICINE,
+    requiresRefrigeration: true,
+    minTemp: 2,
+    maxTemp: 8,
+  },
+  {
+    name: 'Chronic Care Medication Set',
+    type: AidType.MEDICINE,
+    requiresRefrigeration: true,
+    minTemp: 2,
+    maxTemp: 8,
+  },
   { name: 'Household Stipend Voucher', type: AidType.FINANCIAL },
   { name: 'Education Support Bundle', type: AidType.SOCIAL },
   { name: 'Livelihood Recovery Grant', type: AidType.FINANCIAL },
@@ -58,33 +90,55 @@ async function main() {
     const familyRepo = app.get<Repository<Family>>(getRepositoryToken(Family));
     const userRepo = app.get<Repository<User>>(getRepositoryToken(User));
     const aidRepo = app.get<Repository<Aid>>(getRepositoryToken(Aid));
-    const aidDistributionRepo = app.get<Repository<AidDistribution>>(getRepositoryToken(AidDistribution));
-    const depositRepo = app.get<Repository<Deposit>>(getRepositoryToken(Deposit));
+    const aidDistributionRepo = app.get<Repository<AidDistribution>>(
+      getRepositoryToken(AidDistribution),
+    );
+    const depositRepo = app.get<Repository<Deposit>>(
+      getRepositoryToken(Deposit),
+    );
     const statsService = app.get(StatsService);
     const dashboardCron = app.get(DashboardCronService);
 
     const families = await familyRepo.find({ relations: ['location'] });
-    const employees = await userRepo.find({ where: { role: UserRole.EMPLOYEE } });
+    const employees = await userRepo.find({
+      where: { role: UserRole.EMPLOYEE },
+    });
     let aids = await aidRepo.find({ relations: ['deposit'] });
-    aids = await ensureAidCatalog(aidRepo, depositRepo, aids, simulationConfig.minAidCatalog);
+    aids = await ensureAidCatalog(
+      aidRepo,
+      depositRepo,
+      aids,
+      simulationConfig.minAidCatalog,
+    );
 
     if (families.length === 0) {
-      throw new Error('No families found. Seed families before running the simulator.');
+      throw new Error(
+        'No families found. Seed families before running the simulator.',
+      );
     }
     if (employees.length === 0) {
-      throw new Error('No employees found. Seed employees before running the simulator.');
+      throw new Error(
+        'No employees found. Seed employees before running the simulator.',
+      );
     }
     if (aids.length === 0) {
       throw new Error('No aids found. Seed aids before running the simulator.');
     }
 
-    const results = [] as Array<{ visitId: string; distributions: number; startDate: Date; endDate: Date }>;
+    const results = [] as Array<{
+      visitId: string;
+      distributions: number;
+      startDate: Date;
+      endDate: Date;
+    }>;
 
     let currentStart = new Date(simulationConfig.baseDate);
     for (let i = 0; i < simulationConfig.totalVisits; i++) {
       const durationHours = faker.number.int({ min: 2, max: 6 });
       const startDate = new Date(currentStart);
-      const endDate = new Date(startDate.getTime() + durationHours * 60 * 60 * 1000);
+      const endDate = new Date(
+        startDate.getTime() + durationHours * 60 * 60 * 1000,
+      );
 
       const anchorFamily = faker.helpers.arrayElement(families);
       const anchorLocation = anchorFamily.location;
@@ -130,7 +184,12 @@ async function main() {
         .where('currentVisitId = :visitId', { visitId: savedVisit.id })
         .execute();
 
-      results.push({ visitId: savedVisit.id, distributions, startDate, endDate });
+      results.push({
+        visitId: savedVisit.id,
+        distributions,
+        startDate,
+        endDate,
+      });
 
       currentStart = addDays(startDate, simulationConfig.daysBetweenVisits);
     }
@@ -144,7 +203,9 @@ async function main() {
         distributions: result.distributions,
       })),
     );
-    console.log('Timeline simulation finished. Visit stats refreshed after each visit.');
+    console.log(
+      'Timeline simulation finished. Visit stats refreshed after each visit.',
+    );
   } catch (error) {
     console.error('Failed to simulate visit timeline:', error);
     process.exitCode = 1;
@@ -197,7 +258,10 @@ async function simulateAidDrops({
     if (maxAvailable <= 0) {
       continue;
     }
-    const quantity = faker.number.int({ min: 1, max: Math.max(1, maxAvailable) });
+    const quantity = faker.number.int({
+      min: 1,
+      max: Math.max(1, maxAvailable),
+    });
 
     const distribution = aidDistributionRepo.create({
       visit,
@@ -217,18 +281,33 @@ async function simulateAidDrops({
 
     const slotStart = startDate.getTime() + increments * i;
     const jitterMinutes = faker.number.int({ min: 5, max: 55 });
-    const timestampMs = Math.min(slotStart + jitterMinutes * 60000, endDate.getTime());
+    const timestampMs = Math.min(
+      slotStart + jitterMinutes * 60000,
+      endDate.getTime(),
+    );
     const distributionTimestamp = new Date(timestampMs);
-    await overrideCreatedAt(aidDistributionRepo, savedDistribution.id, distributionTimestamp);
+    await overrideCreatedAt(
+      aidDistributionRepo,
+      savedDistribution.id,
+      distributionTimestamp,
+    );
     successfulDistributions++;
   }
 
-  await Promise.all(Array.from(touchedDeposits).map((id) => statsService.recordDepositSnapshot(id)));
+  await Promise.all(
+    Array.from(touchedDeposits).map((id) =>
+      statsService.recordDepositSnapshot(id),
+    ),
+  );
 
   return successfulDistributions;
 }
 
-async function overrideCreatedAt(repo: Repository<AidDistribution>, id: string, timestamp: Date) {
+async function overrideCreatedAt(
+  repo: Repository<AidDistribution>,
+  id: string,
+  timestamp: Date,
+) {
   await repo
     .createQueryBuilder()
     .update()
@@ -249,7 +328,9 @@ async function ensureAidCatalog(
 
   const deposits = await depositRepo.find();
   if (!deposits.length) {
-    throw new Error('No deposits available to mint additional aids for the simulator.');
+    throw new Error(
+      'No deposits available to mint additional aids for the simulator.',
+    );
   }
 
   const created: Aid[] = [];

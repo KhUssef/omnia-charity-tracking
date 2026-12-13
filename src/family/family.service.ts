@@ -1,9 +1,17 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { CreateFamilyDto } from './dto/create-family.dto';
 import { UpdateFamilyDto } from './dto/update-family.dto';
-import { Family, FamilySelectOptions, FamilySearchSelectOptions } from './entities/family.entity';
+import {
+  Family,
+  FamilySelectOptions,
+  FamilySearchSelectOptions,
+} from './entities/family.entity';
 import { Location } from '../location/entities/location.entity';
 import { LocationService } from '../location/location.service';
 import { FamilyNeed, NeedCategory } from './entities/family-need.entity';
@@ -31,17 +39,25 @@ export class FamilyService {
     const lastName = createFamilyDto.lastName?.trim();
     const address = createFamilyDto.address?.trim();
     if (!lastName || !address) {
-      throw new BadRequestException('Le nom de famille et l\'adresse sont obligatoires');
+      throw new BadRequestException(
+        "Le nom de famille et l'adresse sont obligatoires",
+      );
     }
 
-    const parsedMembers = Number.parseInt(String(createFamilyDto.numberOfMembers ?? 1), 10);
+    const parsedMembers = Number.parseInt(
+      String(createFamilyDto.numberOfMembers ?? 1),
+      10,
+    );
     const { latitude, longitude } = createFamilyDto;
 
     const family = this.familyRepo.create({
       lastName,
       address,
       phone: createFamilyDto.phone?.trim() || undefined,
-      numberOfMembers: Number.isFinite(parsedMembers) && parsedMembers >= 1 ? parsedMembers : 1,
+      numberOfMembers:
+        Number.isFinite(parsedMembers) && parsedMembers >= 1
+          ? parsedMembers
+          : 1,
       containsDisabledMember: !!createFamilyDto.containsDisabledMember,
       containsElderlyMember: !!createFamilyDto.containsElderlyMember,
       containspupilMember: !!createFamilyDto.containspupilMember,
@@ -50,7 +66,11 @@ export class FamilyService {
     const saved = await this.familyRepo.save(family);
 
     if (typeof latitude === 'number' && typeof longitude === 'number') {
-      const { city, region } = await this.locationService.getRegionFromCoordinates(latitude, longitude);
+      const { city, region } =
+        await this.locationService.getRegionFromCoordinates(
+          latitude,
+          longitude,
+        );
 
       const location = this.locationRepo.create({
         latitude,
@@ -120,10 +140,11 @@ export class FamilyService {
     await this.familyRepo.save(family);
 
     if (typeof latitude === 'number' && typeof longitude === 'number') {
-      const { city, region } = await this.locationService.getRegionFromCoordinates(
-        latitude,
-        longitude,
-      );
+      const { city, region } =
+        await this.locationService.getRegionFromCoordinates(
+          latitude,
+          longitude,
+        );
 
       let location = await this.locationRepo.findOne({
         where: { family: { id: family.id } },
@@ -182,7 +203,9 @@ export class FamilyService {
     return this.familyRepo
       .createQueryBuilder('family')
       .select(['family.id', 'family.lastName', 'family.phone'])
-      .where("REPLACE(family.phone, '-', '') LIKE :phone", { phone: `${sanitized}%` })
+      .where("REPLACE(family.phone, '-', '') LIKE :phone", {
+        phone: `${sanitized}%`,
+      })
       .getMany();
   }
 
@@ -232,18 +255,29 @@ export class FamilyService {
       .createQueryBuilder('distribution')
       .leftJoinAndSelect('distribution.aid', 'aid')
       .innerJoin('distribution.visit', 'visit')
-      .innerJoin('visit.families', 'family', 'family.id = :familyId', { familyId })
+      .innerJoin('visit.families', 'family', 'family.id = :familyId', {
+        familyId,
+      })
       .where('distribution.deletedAt IS NULL')
       .orderBy('distribution.createdAt', 'DESC')
       .limit(120)
       .getMany();
 
-    const historyByType = new Map<AidType, { lastDeliveredAt: Date | null; totalQuantity: number }>();
+    const historyByType = new Map<
+      AidType,
+      { lastDeliveredAt: Date | null; totalQuantity: number }
+    >();
     for (const record of distributions) {
       const aidType = record.aid?.type ?? AidType.OTHER;
-      const snapshot = historyByType.get(aidType) ?? { lastDeliveredAt: null, totalQuantity: 0 };
+      const snapshot = historyByType.get(aidType) ?? {
+        lastDeliveredAt: null,
+        totalQuantity: 0,
+      };
       snapshot.totalQuantity += record.quantity ?? 0;
-      if (!snapshot.lastDeliveredAt || record.createdAt > snapshot.lastDeliveredAt) {
+      if (
+        !snapshot.lastDeliveredAt ||
+        record.createdAt > snapshot.lastDeliveredAt
+      ) {
         snapshot.lastDeliveredAt = record.createdAt;
       }
       historyByType.set(aidType, snapshot);
@@ -265,17 +299,30 @@ export class FamilyService {
       for (const aidType of targetAidTypes) {
         const history = historyByType.get(aidType);
         const daysSince = history?.lastDeliveredAt
-          ? Math.floor((Date.now() - history.lastDeliveredAt.getTime()) / FamilyService.MS_PER_DAY)
+          ? Math.floor(
+              (Date.now() - history.lastDeliveredAt.getTime()) /
+                FamilyService.MS_PER_DAY,
+            )
           : null;
-        const suggestedQuantity = this.estimateQuantity(need.priority, history?.totalQuantity);
+        const suggestedQuantity = this.estimateQuantity(
+          need.priority,
+          history?.totalQuantity,
+        );
         const existing = recommendationMap.get(aidType);
         if (existing) {
-          existing.priorityScore = Math.max(existing.priorityScore, need.priority);
-          existing.suggestedQuantity = Math.max(existing.suggestedQuantity, suggestedQuantity);
+          existing.priorityScore = Math.max(
+            existing.priorityScore,
+            need.priority,
+          );
+          existing.suggestedQuantity = Math.max(
+            existing.suggestedQuantity,
+            suggestedQuantity,
+          );
           if (!existing.categories.includes(need.category)) {
             existing.categories.push(need.category);
           }
-          existing.lastDeliveredDaysAgo = daysSince ?? existing.lastDeliveredDaysAgo;
+          existing.lastDeliveredDaysAgo =
+            daysSince ?? existing.lastDeliveredDaysAgo;
         } else {
           recommendationMap.set(aidType, {
             aidType,
@@ -291,7 +338,11 @@ export class FamilyService {
     const recommendations = Array.from(recommendationMap.values())
       .map((rec) => ({
         ...rec,
-        rationale: this.buildRationale(rec.categories, rec.priorityScore, rec.lastDeliveredDaysAgo),
+        rationale: this.buildRationale(
+          rec.categories,
+          rec.priorityScore,
+          rec.lastDeliveredDaysAgo,
+        ),
       }))
       .sort((a, b) => b.priorityScore - a.priorityScore);
 
@@ -330,11 +381,16 @@ export class FamilyService {
 
   private estimateQuantity(priority: number, historicalTotal = 0) {
     const base = 20 * priority;
-    const adjustment = historicalTotal > 0 ? Math.max(5, 0.2 * historicalTotal) : 10;
+    const adjustment =
+      historicalTotal > 0 ? Math.max(5, 0.2 * historicalTotal) : 10;
     return Math.round(base + adjustment);
   }
 
-  private buildRationale(categories: NeedCategory[], priority: number, daysSince: number | null) {
+  private buildRationale(
+    categories: NeedCategory[],
+    priority: number,
+    daysSince: number | null,
+  ) {
     const categoryList = categories.join(', ');
     if (daysSince == null) {
       return `${categoryList} need rated ${priority}/5 with no recorded distributions.`;

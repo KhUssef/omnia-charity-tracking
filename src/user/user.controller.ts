@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -31,8 +40,15 @@ export class UserController {
   }
 
   @Patch('me/password')
-  changePassword(@ConnectedUser() user: JwtPayload, @Body() dto: ChangePasswordDto) {
-    return this.userService.changePassword(user.sub, dto.oldPassword, dto.newPassword);
+  changePassword(
+    @ConnectedUser() user: JwtPayload,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.userService.changePassword(
+      user.sub,
+      dto.oldPassword,
+      dto.newPassword,
+    );
   }
   @Roles([UserRole.EMPLOYEE])
   @Post('me/join-visit/:visitId')
@@ -46,12 +62,14 @@ export class UserController {
   // Admin assigns any user to a visit
   @Roles([UserRole.ADMIN])
   @Post(':userId/assign-visit/:visitId')
-  assignUserToVisit(@Param('userId', ParseUUIDPipe) userId: string, @Param('visitId', ParseUUIDPipe) visitId: string) {
+  assignUserToVisit(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Param('visitId', ParseUUIDPipe) visitId: string,
+  ) {
     return this.userService.assignUserToVisit(userId, visitId);
   }
 
   // Current authenticated user joins a visit
-  
 
   // Get employee usernames for autocomplete
   @Roles([UserRole.EMPLOYEE, UserRole.ADMIN])

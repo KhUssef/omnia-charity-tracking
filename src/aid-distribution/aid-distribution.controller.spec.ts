@@ -11,7 +11,9 @@ describe('AidDistributionController', () => {
       providers: [{ provide: AidDistributionService, useValue: {} }],
     }).compile();
 
-    controller = module.get<AidDistributionController>(AidDistributionController);
+    controller = module.get<AidDistributionController>(
+      AidDistributionController,
+    );
   });
 
   it('should be defined', () => {
