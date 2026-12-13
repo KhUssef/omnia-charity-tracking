@@ -1,13 +1,17 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, ParseUUIDPipe } from '@nestjs/common';
 import { DepositService } from './deposit.service';
 import { CreateDepositDto } from './dto/create-deposit.dto';
 import { UpdateDepositDto } from './dto/update-deposit.dto';
 import { RecommendDepositDto } from './dto/recommend-deposit.dto';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from '../user/entities/user.entity';
 
 @Controller('deposits')
+@Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
 export class DepositController {
   constructor(private readonly depositService: DepositService) {}
 
+  @Roles([UserRole.ADMIN])
   @Post()
   create(@Body() dto: CreateDepositDto) {
     return this.depositService.create(dto);
@@ -19,22 +23,24 @@ export class DepositController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.depositService.findOne(id);
   }
 
   @Get(':id/capacity')
-  getCapacity(@Param('id') id: string) {
+  getCapacity(@Param('id', ParseUUIDPipe) id: string) {
     return this.depositService.getCapacityStatus(id);
   }
 
+  @Roles([UserRole.ADMIN])
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateDepositDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDepositDto) {
     return this.depositService.update(id, dto);
   }
 
+  @Roles([UserRole.ADMIN])
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.depositService.remove(id);
   }
   

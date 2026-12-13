@@ -37,7 +37,7 @@ function App() {
             <Route
               path="/families"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute requiredRoles={['ADMIN', 'EMPLOYEE']}>
                   <FamiliesPage />
                 </ProtectedRoute>
               }
