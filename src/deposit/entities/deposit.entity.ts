@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
 import { Aid } from '../../aid/entities/aid.entity';
 import { AidDistribution } from '../../aid-distribution/entities/aid-distribution.entity';
 import { DepositStorageStat } from '../../dashboard//entities/deposit-storage-stat.entity';
@@ -59,7 +66,10 @@ export class Deposit {
   @OneToMany(() => Aid, (aid) => aid.deposit)
   aids: Aid[];
 
-  @OneToMany(() => AidDistribution, (distribution) => distribution.sourceDeposit)
+  @OneToMany(
+    () => AidDistribution,
+    (distribution) => distribution.sourceDeposit,
+  )
   distributions: AidDistribution[];
 
   @OneToMany(() => DepositStorageStat, (stat) => stat.deposit)
@@ -70,6 +80,6 @@ export class Deposit {
 
   @UpdateDateColumn()
   updatedAt: Date;
-    @Column('simple-array', { nullable: true })
-    capabilities?: string[];
-};
+  @Column('simple-array', { nullable: true })
+  capabilities?: string[];
+}

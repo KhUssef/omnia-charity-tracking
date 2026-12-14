@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '../config/config.service';
@@ -18,10 +22,10 @@ export class AuthService {
   @InjectRepository(User)
   private userRepository: Repository<User>;
 
-	constructor(
-		private readonly jwtService: JwtService,
-		private readonly configService: ConfigService,
-	) {
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {
     const jwtConfig = this.configService.getJwtConfig();
     this.accessSecret = jwtConfig.jwtSecret;
     this.accessExpiresIn = jwtConfig.jwtExpiration;
@@ -29,107 +33,111 @@ export class AuthService {
     this.refreshExpiresIn = jwtConfig.jwtRefreshExpiration;
   }
 
-	private async hashPassword(password: string): Promise<string> {
-		const saltRounds = 10;
-		return bcrypt.hash(password, saltRounds);
-	}
+  private hashPassword(password: string): Promise<string> {
+    const saltRounds = 10;
+    return bcrypt.hash(password, saltRounds);
+  }
 
-	private async comparePassword(password: string, hash: string): Promise<boolean> {
-		return bcrypt.compare(password, hash);
-	}
+  private comparePassword(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash);
+  }
 
-	private async signToken(payload: JwtPayload): Promise<string> {
-		const options: JwtSignOptions = {
-			secret: this.accessSecret,
-			expiresIn: this.accessExpiresIn as JwtSignOptions['expiresIn'],
-		};
-		return this.jwtService.sign(payload, options);
-	}
+  private signToken(payload: JwtPayload): string {
+    const options: JwtSignOptions = {
+      secret: this.accessSecret,
+      expiresIn: this.accessExpiresIn as JwtSignOptions['expiresIn'],
+    };
+    return this.jwtService.sign(payload, options);
+  }
 
-	private async signRefreshToken(payload: JwtPayload): Promise<string> {
-		const options: JwtSignOptions = {
-			secret: this.refreshSecret,
-			expiresIn: this.refreshExpiresIn as JwtSignOptions['expiresIn'],
-		};
-		return this.jwtService.sign(payload, options);
-	}
+  private signRefreshToken(payload: JwtPayload): string {
+    const options: JwtSignOptions = {
+      secret: this.refreshSecret,
+      expiresIn: this.refreshExpiresIn as JwtSignOptions['expiresIn'],
+    };
+    return this.jwtService.sign(payload, options);
+  }
 
-	private async buildTokens(user: User) {
-		const payload: JwtPayload = {
-			username: user.email,
-			sub: user.id,
-			role: user.role,
-		};
+  private buildTokens(user: User) {
+    const payload: JwtPayload = {
+      username: user.email,
+      sub: user.id,
+      role: user.role,
+    };
 
-		const accessToken = await this.signToken(payload);
-		const refreshToken = await this.signRefreshToken(payload);
+    const accessToken = this.signToken(payload);
+    const refreshToken = this.signRefreshToken(payload);
 
-		return { accessToken, refreshToken };
-	}
+    return { accessToken, refreshToken };
+  }
 
-	async register(dto: RegisterDto) {
-    const existing = await this.userRepository.findOne({ where: { email: dto.email } });
-		if (existing) {
-			throw new ConflictException('Email already in use');
-		}
+  async register(dto: RegisterDto) {
+    // Même normalisation que validateUser(), sinon un email saisi avec des majuscules ne permettrait plus de se connecter
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.userRepository.findOne({ where: { email } });
+    if (existing) {
+      throw new ConflictException('Email already in use');
+    }
 
-		const salt = await bcrypt.genSalt();
-		const hashedPassword = await this.hashPassword(dto.password);
+    const salt = await bcrypt.genSalt();
+    const hashedPassword = await this.hashPassword(dto.password);
 
-		const user = this.userRepository.create({
-			name: dto.name,
-			email: dto.email,
-			password: hashedPassword,
-			salt,
-			role: UserRole.USER,
-		});
+    const user = this.userRepository.create({
+      name: dto.name,
+      email,
+      password: hashedPassword,
+      salt,
+      role: UserRole.USER,
+    });
 
-		const savedUser = await this.userRepository.save(user);
-		const { accessToken, refreshToken } = await this.buildTokens(savedUser);
+    const savedUser = await this.userRepository.save(user);
+    const { accessToken, refreshToken } = this.buildTokens(savedUser);
 
-		return {
-			accessToken,
-			access_token: accessToken,
-			refreshToken,
-			user: {
-				id: savedUser.id,
-				name: savedUser.name,
-				email: savedUser.email,
-				role: savedUser.role,
-			},
-		};
-	}
+    return {
+      accessToken,
+      access_token: accessToken,
+      refreshToken,
+      user: {
+        id: savedUser.id,
+        name: savedUser.name,
+        email: savedUser.email,
+        role: savedUser.role,
+      },
+    };
+  }
 
-	async validateUser(email: string, password: string): Promise<User> {
-		const user = await this.userRepository.findOne({ where: { email: email.trim().toLowerCase() } });
-		if (!user || !user.password) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
+  async validateUser(email: string, password: string): Promise<User> {
+    const user = await this.userRepository.findOne({
+      where: { email: email.trim().toLowerCase() },
+    });
+    if (!user || !user.password) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
-		const isValid = await this.comparePassword(password, user.password);
-		if (!isValid) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
+    const isValid = await this.comparePassword(password, user.password);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
-		return user;
-	}
+    return user;
+  }
 
-	async login(dto: LoginDto) {
-		const user = await this.validateUser(dto.email, dto.password);
-		const { accessToken, refreshToken } = await this.buildTokens(user);
+  async login(dto: LoginDto) {
+    const user = await this.validateUser(dto.email, dto.password);
+    const { accessToken, refreshToken } = this.buildTokens(user);
 
-		return {
-			accessToken,
-			access_token: accessToken,
-			refreshToken,
-			user: {
-				id: user.id,
-				name: user.name,
-				email: user.email,
-				role: user.role,
-			},
-		};
-	}
+    return {
+      accessToken,
+      access_token: accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    };
+  }
 
   logout() {
     // Since we're using JWTs, we can't truly "log out" on the server side without implementing token blacklisting.
@@ -137,21 +145,26 @@ export class AuthService {
     return { message: 'Logged out successfully' };
   }
 
-	async refresh(refreshToken: string) {
-		try {
-			const payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
-				secret: this.refreshSecret,
-			});
+  async refresh(refreshToken: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(
+        refreshToken,
+        {
+          secret: this.refreshSecret,
+        },
+      );
 
-			const user = await this.userRepository.findOne({ where: { id: payload.sub } });
-			if (!user) {
-				throw new UnauthorizedException('User no longer exists');
-			}
+      const user = await this.userRepository.findOne({
+        where: { id: payload.sub },
+      });
+      if (!user) {
+        throw new UnauthorizedException('User no longer exists');
+      }
 
-			const tokens = await this.buildTokens(user);
-			return tokens;
-		} catch (err) {
-			throw new UnauthorizedException('Invalid or expired refresh token');
-		}
-	}
+      const tokens = this.buildTokens(user);
+      return tokens;
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+  }
 }

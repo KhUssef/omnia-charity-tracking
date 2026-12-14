@@ -1,4 +1,10 @@
-import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  Logger,
+  NestInterceptor,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -9,7 +15,9 @@ export class RequestLoggingInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const request = context.switchToHttp().getRequest<Request>();
-    const route = request ? `${request.method} ${request.originalUrl ?? request.url}` : 'UNKNOWN';
+    const route = request
+      ? `${request.method} ${request.originalUrl ?? request.url}`
+      : 'UNKNOWN';
     if (request) {
       const paramsSnapshot = {
         params: request.params ?? {},

@@ -8,7 +8,7 @@ describe('FamilyController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [FamilyController],
-      providers: [FamilyService],
+      providers: [{ provide: FamilyService, useValue: {} }],
     }).compile();
 
     controller = module.get<FamilyController>(FamilyController);

@@ -1,7 +1,32 @@
+import {
+  IsInt,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
+
 export class CreateAidDistributionDto {
-	aidId: string;
-	familyId?: string;
-	quantity?: number;
-	unit?: string;
-	notes?: string;
+  @IsUUID()
+  aidId: string;
+
+  @IsOptional()
+  @IsUUID()
+  familyId?: string;
+
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  unit?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }

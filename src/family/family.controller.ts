@@ -1,17 +1,24 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { FamilyService } from './family.service';
 import { CreateFamilyDto } from './dto/create-family.dto';
 import { UpdateFamilyDto } from './dto/update-family.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { UserRole } from 'src/user/entities/user.entity';
 import { UpsertFamilyNeedsDto } from './dto/upsert-family-needs.dto';
 
 @Controller('family')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class FamilyController {
-  constructor(private readonly familyService: FamilyService) { }
+  constructor(private readonly familyService: FamilyService) {}
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
   @Post()
   create(@Body() createFamilyDto: CreateFamilyDto) {
@@ -19,7 +26,7 @@ export class FamilyController {
   }
 
   @Get()
-  @Roles([UserRole.ADMIN, UserRole.EMPLOYEE, UserRole.USER])
+  @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
   findAll(
     @Query('search') search?: string,
     @Query('page') page?: string,
@@ -46,31 +53,37 @@ export class FamilyController {
 
   @Get(':id')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.familyService.findOne(id);
   }
 
   @Patch(':id')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  update(@Param('id') id: string, @Body() updateFamilyDto: UpdateFamilyDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateFamilyDto: UpdateFamilyDto,
+  ) {
     return this.familyService.update(id, updateFamilyDto);
   }
 
   @Get(':id/needs')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  getNeeds(@Param('id') id: string) {
+  getNeeds(@Param('id', ParseUUIDPipe) id: string) {
     return this.familyService.getNeeds(id);
   }
 
   @Patch(':id/needs')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  upsertNeeds(@Param('id') id: string, @Body() dto: UpsertFamilyNeedsDto) {
+  upsertNeeds(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpsertFamilyNeedsDto,
+  ) {
     return this.familyService.upsertNeeds(id, dto);
   }
 
   @Get(':id/aid-recommendation')
   @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  recommendAid(@Param('id') id: string) {
+  recommendAid(@Param('id', ParseUUIDPipe) id: string) {
     return this.familyService.recommendAidDistribution(id);
   }
 
@@ -81,8 +94,8 @@ export class FamilyController {
   }
 
   @Delete(':id')
-  @Roles([UserRole.ADMIN, UserRole.EMPLOYEE])
-  remove(@Param('id') id: string) {
+  @Roles([UserRole.ADMIN])
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.familyService.remove(id);
   }
 }

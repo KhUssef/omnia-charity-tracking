@@ -12,7 +12,17 @@ import { DashboardModule } from '../dashboard/dashboard.module';
 import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([AidDistribution, Visit, User, Aid, Deposit, Family]), DashboardModule],
+  imports: [
+    TypeOrmModule.forFeature([
+      AidDistribution,
+      Visit,
+      User,
+      Aid,
+      Deposit,
+      Family,
+    ]),
+    DashboardModule,
+  ],
   controllers: [AidDistributionController],
   providers: [AidDistributionService, RolesGuard],
 })

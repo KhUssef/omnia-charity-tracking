@@ -26,12 +26,17 @@ export class DashboardCronService {
       return;
     }
 
-    this.logger.log(`Recomputing visit aid stats for ${pendingVisits.length} visits`);
+    this.logger.log(
+      `Recomputing visit aid stats for ${pendingVisits.length} visits`,
+    );
     for (const visit of pendingVisits) {
       try {
         await this.statsService.ensureVisitStats(visit.id);
       } catch (error) {
-        this.logger.error(`Failed to recompute stats for visit ${visit.id}`, error as Error);
+        this.logger.error(
+          `Failed to recompute stats for visit ${visit.id}`,
+          error as Error,
+        );
       }
     }
   }

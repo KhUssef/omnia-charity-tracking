@@ -72,30 +72,247 @@ const CITIES = [
 ];
 
 const FAMILY_DATA = [
-  { lastName: 'Ben Ali', address: '12 Rue El Jazira, Médina', members: 7, phone: '98765432', disabled: true, elderly: true, pupil: true, notes: 'Famille très précaire, mère veuve. Besoin urgent en denrées et médicaments.' },
-  { lastName: 'Trabelsi', address: '45 Avenue Habib Bourguiba', members: 5, phone: '97654321', disabled: false, elderly: true, pupil: true, notes: 'Grand-mère seule avec petits-enfants le jour.' },
-  { lastName: 'Gharbi', address: '8 Rue du Commerce', members: 6, phone: '96543210', disabled: true, elderly: false, pupil: true, notes: 'Père en situation de handicap, suivi médical régulier.' },
-  { lastName: 'Masmoudi', address: 'Cité El Omrane, immeuble B', members: 4, phone: '95432109', disabled: false, elderly: true, pupil: false, notes: 'Couple âgé, loyer en retard.' },
-  { lastName: 'Karray', address: '22 Rue Sidi Bou Said', members: 3, phone: '94321098', disabled: false, elderly: false, pupil: true, notes: 'Un enfant en primaire, revenus instables.' },
-  { lastName: 'Jebali', address: 'Cité Ibn Khaldoun, bloc 14', members: 8, phone: '93210987', disabled: true, elderly: true, pupil: true, notes: 'Famille nombreuse, plusieurs handicaps. Priorité élevée.' },
-  { lastName: 'Haddad', address: '3 Rue El Khaldounia', members: 2, phone: '92109876', disabled: false, elderly: true, pupil: false, notes: 'Couple retraité, isolation hivernale insuffisante.' },
-  { lastName: 'Sahli', address: 'Cité Ennasr 2', members: 6, phone: '91098765', disabled: true, elderly: false, pupil: true, notes: 'Père en situation de handicap, mère sans emploi.' },
-  { lastName: 'Bouazizi', address: '18 Rue El Horria', members: 5, phone: '90987654', disabled: false, elderly: true, pupil: true, notes: 'Logement insalubre, humidité importante.' },
-  { lastName: 'Chaabane', address: 'Quartier Sidi Mansour', members: 4, phone: '22334455', disabled: false, elderly: false, pupil: true, notes: 'Rentrée scolaire à financer.' },
-  { lastName: 'Dridi', address: '67 Avenue de la Liberté', members: 7, phone: '22445566', disabled: true, elderly: true, pupil: true, notes: 'Situation critique, logement insalubre.' },
-  { lastName: 'Ferchichi', address: '9 Rue El Fath', members: 3, phone: '22556677', disabled: false, elderly: true, pupil: false, notes: 'Besoins médicaux chroniques.' },
-  { lastName: 'Guesmi', address: 'Cité El Intilaka', members: 6, phone: '22667788', disabled: false, elderly: false, pupil: true, notes: 'Trois enfants scolarisés.' },
-  { lastName: 'Hammami', address: '14 Rue des Artisans', members: 5, phone: '22778899', disabled: true, elderly: false, pupil: true, notes: 'Famille nouvellement accompagnée.' },
-  { lastName: 'Khelifi', address: 'Avenue Farhat Hached', members: 4, phone: '22889900', disabled: false, elderly: true, pupil: false, notes: 'Aide au loyer demandée.' },
-  { lastName: 'Laroussi', address: 'Cité Ezzouhour, maison 22', members: 9, phone: '22990011', disabled: true, elderly: true, pupil: true, notes: 'Plus grande famille accompagnée, besoins multiples.' },
-  { lastName: 'Mejri', address: '5 Rue El Monastiri', members: 3, phone: '23001122', disabled: false, elderly: false, pupil: true, notes: 'Kit scolaire pour le collège.' },
-  { lastName: 'Nouri', address: 'Quartier Bab Souika', members: 5, phone: '23112233', disabled: false, elderly: true, pupil: true, notes: 'Grand-père à charge.' },
-  { lastName: 'Oueslati', address: 'Rue de la République', members: 4, phone: '23223344', disabled: true, elderly: false, pupil: false, notes: 'Suivi diabète et hypertension.' },
-  { lastName: 'Riahi', address: 'Cité El Amel', members: 2, phone: '23334455', disabled: false, elderly: false, pupil: false, notes: 'Jeune couple, emploi précaire.' },
-  { lastName: 'Slimane', address: 'Avenue 14 Janvier', members: 6, phone: '23445566', disabled: false, elderly: true, pupil: true, notes: 'Besoins alimentaires hebdomadaires.' },
-  { lastName: 'Tounsi', address: 'Rue des Palmiers', members: 8, phone: '23556677', disabled: true, elderly: false, pupil: true, notes: 'Deux enfants en situation de handicap.' },
-  { lastName: 'Yahyaoui', address: 'Quartier El Medina', members: 3, phone: '23667788', disabled: false, elderly: true, pupil: false, notes: 'Veuf, mobilité réduite.' },
-  { lastName: 'Zoghlami', address: 'Cité Olympique', members: 5, phone: '23778899', disabled: false, elderly: false, pupil: true, notes: 'Aide scolaire et hygiène.' },
+  {
+    lastName: 'Ben Ali',
+    address: '12 Rue El Jazira, Médina',
+    members: 7,
+    phone: '98765432',
+    disabled: true,
+    elderly: true,
+    pupil: true,
+    notes:
+      'Famille très précaire, mère veuve. Besoin urgent en denrées et médicaments.',
+  },
+  {
+    lastName: 'Trabelsi',
+    address: '45 Avenue Habib Bourguiba',
+    members: 5,
+    phone: '97654321',
+    disabled: false,
+    elderly: true,
+    pupil: true,
+    notes: 'Grand-mère seule avec petits-enfants le jour.',
+  },
+  {
+    lastName: 'Gharbi',
+    address: '8 Rue du Commerce',
+    members: 6,
+    phone: '96543210',
+    disabled: true,
+    elderly: false,
+    pupil: true,
+    notes: 'Père en situation de handicap, suivi médical régulier.',
+  },
+  {
+    lastName: 'Masmoudi',
+    address: 'Cité El Omrane, immeuble B',
+    members: 4,
+    phone: '95432109',
+    disabled: false,
+    elderly: true,
+    pupil: false,
+    notes: 'Couple âgé, loyer en retard.',
+  },
+  {
+    lastName: 'Karray',
+    address: '22 Rue Sidi Bou Said',
+    members: 3,
+    phone: '94321098',
+    disabled: false,
+    elderly: false,
+    pupil: true,
+    notes: 'Un enfant en primaire, revenus instables.',
+  },
+  {
+    lastName: 'Jebali',
+    address: 'Cité Ibn Khaldoun, bloc 14',
+    members: 8,
+    phone: '93210987',
+    disabled: true,
+    elderly: true,
+    pupil: true,
+    notes: 'Famille nombreuse, plusieurs handicaps. Priorité élevée.',
+  },
+  {
+    lastName: 'Haddad',
+    address: '3 Rue El Khaldounia',
+    members: 2,
+    phone: '92109876',
+    disabled: false,
+    elderly: true,
+    pupil: false,
+    notes: 'Couple retraité, isolation hivernale insuffisante.',
+  },
+  {
+    lastName: 'Sahli',
+    address: 'Cité Ennasr 2',
+    members: 6,
+    phone: '91098765',
+    disabled: true,
+    elderly: false,
+    pupil: true,
+    notes: 'Père en situation de handicap, mère sans emploi.',
+  },
+  {
+    lastName: 'Bouazizi',
+    address: '18 Rue El Horria',
+    members: 5,
+    phone: '90987654',
+    disabled: false,
+    elderly: true,
+    pupil: true,
+    notes: 'Logement insalubre, humidité importante.',
+  },
+  {
+    lastName: 'Chaabane',
+    address: 'Quartier Sidi Mansour',
+    members: 4,
+    phone: '22334455',
+    disabled: false,
+    elderly: false,
+    pupil: true,
+    notes: 'Rentrée scolaire à financer.',
+  },
+  {
+    lastName: 'Dridi',
+    address: '67 Avenue de la Liberté',
+    members: 7,
+    phone: '22445566',
+    disabled: true,
+    elderly: true,
+    pupil: true,
+    notes: 'Situation critique, logement insalubre.',
+  },
+  {
+    lastName: 'Ferchichi',
+    address: '9 Rue El Fath',
+    members: 3,
+    phone: '22556677',
+    disabled: false,
+    elderly: true,
+    pupil: false,
+    notes: 'Besoins médicaux chroniques.',
+  },
+  {
+    lastName: 'Guesmi',
+    address: 'Cité El Intilaka',
+    members: 6,
+    phone: '22667788',
+    disabled: false,
+    elderly: false,
+    pupil: true,
+    notes: 'Trois enfants scolarisés.',
+  },
+  {
+    lastName: 'Hammami',
+    address: '14 Rue des Artisans',
+    members: 5,
+    phone: '22778899',
+    disabled: true,
+    elderly: false,
+    pupil: true,
+    notes: 'Famille nouvellement accompagnée.',
+  },
+  {
+    lastName: 'Khelifi',
+    address: 'Avenue Farhat Hached',
+    members: 4,
+    phone: '22889900',
+    disabled: false,
+    elderly: true,
+    pupil: false,
+    notes: 'Aide au loyer demandée.',
+  },
+  {
+    lastName: 'Laroussi',
+    address: 'Cité Ezzouhour, maison 22',
+    members: 9,
+    phone: '22990011',
+    disabled: true,
+    elderly: true,
+    pupil: true,
+    notes: 'Plus grande famille accompagnée, besoins multiples.',
+  },
+  {
+    lastName: 'Mejri',
+    address: '5 Rue El Monastiri',
+    members: 3,
+    phone: '23001122',
+    disabled: false,
+    elderly: false,
+    pupil: true,
+    notes: 'Kit scolaire pour le collège.',
+  },
+  {
+    lastName: 'Nouri',
+    address: 'Quartier Bab Souika',
+    members: 5,
+    phone: '23112233',
+    disabled: false,
+    elderly: true,
+    pupil: true,
+    notes: 'Grand-père à charge.',
+  },
+  {
+    lastName: 'Oueslati',
+    address: 'Rue de la République',
+    members: 4,
+    phone: '23223344',
+    disabled: true,
+    elderly: false,
+    pupil: false,
+    notes: 'Suivi diabète et hypertension.',
+  },
+  {
+    lastName: 'Riahi',
+    address: 'Cité El Amel',
+    members: 2,
+    phone: '23334455',
+    disabled: false,
+    elderly: false,
+    pupil: false,
+    notes: 'Jeune couple, emploi précaire.',
+  },
+  {
+    lastName: 'Slimane',
+    address: 'Avenue 14 Janvier',
+    members: 6,
+    phone: '23445566',
+    disabled: false,
+    elderly: true,
+    pupil: true,
+    notes: 'Besoins alimentaires hebdomadaires.',
+  },
+  {
+    lastName: 'Tounsi',
+    address: 'Rue des Palmiers',
+    members: 8,
+    phone: '23556677',
+    disabled: true,
+    elderly: false,
+    pupil: true,
+    notes: 'Deux enfants en situation de handicap.',
+  },
+  {
+    lastName: 'Yahyaoui',
+    address: 'Quartier El Medina',
+    members: 3,
+    phone: '23667788',
+    disabled: false,
+    elderly: true,
+    pupil: false,
+    notes: 'Veuf, mobilité réduite.',
+  },
+  {
+    lastName: 'Zoghlami',
+    address: 'Cité Olympique',
+    members: 5,
+    phone: '23778899',
+    disabled: false,
+    elderly: false,
+    pupil: true,
+    notes: 'Aide scolaire et hygiène.',
+  },
 ];
 
 const AID_DATA: Array<{
@@ -105,18 +322,80 @@ const AID_DATA: Array<{
   quantity: number;
   refrigeration?: boolean;
 }> = [
-  { name: 'Colis Alimentaire Ramadan', type: AidType.FOOD, description: 'Huile, sucre, farine, lait, dattes pour le mois sacré', quantity: 420 },
-  { name: 'Panier Hebdomadaire', type: AidType.FOOD, description: 'Fruits, légumes et protéines pour une semaine', quantity: 280 },
-  { name: 'Kit Médicaments Essentiels', type: AidType.MEDICINE, description: 'Paracétamol, antibiotiques de base, pansements', quantity: 160, refrigeration: true },
-  { name: 'Kit Diabète', type: AidType.MEDICINE, description: 'Insuline, bandelettes de test, seringues', quantity: 90, refrigeration: true },
-  { name: 'Aide Scolaire Complète', type: AidType.SOCIAL, description: 'Cartable, cahiers, stylos, livres scolaires', quantity: 210 },
-  { name: 'Fournitures Universitaires', type: AidType.SOCIAL, description: 'Classeur, calculatrice, livres techniques', quantity: 75 },
-  { name: 'Couvertures Hiver', type: AidType.OTHER, description: 'Couvertures polaires et vêtements chauds', quantity: 190 },
-  { name: 'Kit Hygiène', type: AidType.OTHER, description: 'Savon, dentifrice, protections hygiéniques, couches', quantity: 240 },
-  { name: 'Aide Financière Urgente', type: AidType.FINANCIAL, description: 'Soutien ponctuel pour loyer ou factures', quantity: 50 },
-  { name: 'Aide au Loyer', type: AidType.FINANCIAL, description: 'Prise en charge partielle du loyer mensuel', quantity: 40 },
-  { name: 'Aide Électroménager', type: AidType.OTHER, description: 'Réfrigérateur, cuisinière, machine à laver', quantity: 18 },
-  { name: 'Soutien Psychologique', type: AidType.SOCIAL, description: 'Séances avec psychologue pour enfants et adultes', quantity: 60 },
+  {
+    name: 'Colis Alimentaire Ramadan',
+    type: AidType.FOOD,
+    description: 'Huile, sucre, farine, lait, dattes pour le mois sacré',
+    quantity: 420,
+  },
+  {
+    name: 'Panier Hebdomadaire',
+    type: AidType.FOOD,
+    description: 'Fruits, légumes et protéines pour une semaine',
+    quantity: 280,
+  },
+  {
+    name: 'Kit Médicaments Essentiels',
+    type: AidType.MEDICINE,
+    description: 'Paracétamol, antibiotiques de base, pansements',
+    quantity: 160,
+    refrigeration: true,
+  },
+  {
+    name: 'Kit Diabète',
+    type: AidType.MEDICINE,
+    description: 'Insuline, bandelettes de test, seringues',
+    quantity: 90,
+    refrigeration: true,
+  },
+  {
+    name: 'Aide Scolaire Complète',
+    type: AidType.SOCIAL,
+    description: 'Cartable, cahiers, stylos, livres scolaires',
+    quantity: 210,
+  },
+  {
+    name: 'Fournitures Universitaires',
+    type: AidType.SOCIAL,
+    description: 'Classeur, calculatrice, livres techniques',
+    quantity: 75,
+  },
+  {
+    name: 'Couvertures Hiver',
+    type: AidType.OTHER,
+    description: 'Couvertures polaires et vêtements chauds',
+    quantity: 190,
+  },
+  {
+    name: 'Kit Hygiène',
+    type: AidType.OTHER,
+    description: 'Savon, dentifrice, protections hygiéniques, couches',
+    quantity: 240,
+  },
+  {
+    name: 'Aide Financière Urgente',
+    type: AidType.FINANCIAL,
+    description: 'Soutien ponctuel pour loyer ou factures',
+    quantity: 50,
+  },
+  {
+    name: 'Aide au Loyer',
+    type: AidType.FINANCIAL,
+    description: 'Prise en charge partielle du loyer mensuel',
+    quantity: 40,
+  },
+  {
+    name: 'Aide Électroménager',
+    type: AidType.OTHER,
+    description: 'Réfrigérateur, cuisinière, machine à laver',
+    quantity: 18,
+  },
+  {
+    name: 'Soutien Psychologique',
+    type: AidType.SOCIAL,
+    description: 'Séances avec psychologue pour enfants et adultes',
+    quantity: 60,
+  },
 ];
 
 const VISIT_NOTES = [
@@ -145,9 +424,15 @@ const NEWS_ITEMS = [
 
 const TASKS = [
   { title: 'Valider les colis Ramadan du dépôt de Tunis', completed: false },
-  { title: 'Mettre à jour les scores de vulnérabilité du Grand Tunis', completed: true },
+  {
+    title: 'Mettre à jour les scores de vulnérabilité du Grand Tunis',
+    completed: true,
+  },
   { title: 'Planifier la tournée Sfax — Gabès', completed: false },
-  { title: 'Relancer les bénévoles pour la visite de Kairouan', completed: false },
+  {
+    title: 'Relancer les bénévoles pour la visite de Kairouan',
+    completed: false,
+  },
   { title: 'Archiver les distributions du mois précédent', completed: true },
   { title: 'Préparer le kit scolaire de la rentrée', completed: false },
 ];
@@ -167,10 +452,21 @@ type Repos = {
 };
 
 async function seed() {
-  const ds = dataSource as DataSource;
+  const ds = dataSource;
   await ds.initialize();
-  const opts = ds.options as { host?: string; port?: number; database?: string; username?: string };
-  console.log(`Connexion MySQL ${opts.username}@${opts.host}:${opts.port}/${opts.database}`);
+  const opts = ds.options as {
+    host?: string;
+    port?: number;
+    database?: string;
+    username?: string;
+  };
+  console.log(
+    `Connexion MySQL ${opts.username}@${opts.host}:${opts.port}/${opts.database}`,
+  );
+  // Base vide : crée le schéma comme le fait l'application au démarrage (synchronize)
+  if (!(await tableNames(ds)).has('user')) {
+    await ds.synchronize();
+  }
   await ensureCompatibleSchema(ds);
 
   const repos: Repos = {
@@ -232,39 +528,109 @@ async function columnExists(ds: DataSource, table: string, column: string) {
 async function ensureCompatibleSchema(ds: DataSource) {
   const existing = await tableNames(ds);
 
-  await addColumnIfMissing(ds, 'user', 'isActive', 'tinyint NOT NULL DEFAULT 1');
-  await addColumnIfMissing(ds, 'user', 'isEmailValidated', 'tinyint NOT NULL DEFAULT 0');
-  await addColumnIfMissing(ds, 'user', 'createdAt', 'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)');
+  await addColumnIfMissing(
+    ds,
+    'user',
+    'isActive',
+    'tinyint NOT NULL DEFAULT 1',
+  );
+  await addColumnIfMissing(
+    ds,
+    'user',
+    'isEmailValidated',
+    'tinyint NOT NULL DEFAULT 0',
+  );
+  await addColumnIfMissing(
+    ds,
+    'user',
+    'createdAt',
+    'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)',
+  );
   await addColumnIfMissing(ds, 'user', 'deletedAt', 'datetime(6) NULL');
   await addColumnIfMissing(ds, 'user', 'currentVisitId', 'varchar(36) NULL');
 
-  await addColumnIfMissing(ds, 'family', 'vulnerabilityScore', 'int NOT NULL DEFAULT 0');
-  await addColumnIfMissing(ds, 'family', 'createdAt', 'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)');
+  await addColumnIfMissing(
+    ds,
+    'family',
+    'vulnerabilityScore',
+    'int NOT NULL DEFAULT 0',
+  );
+  await addColumnIfMissing(
+    ds,
+    'family',
+    'createdAt',
+    'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)',
+  );
   await addColumnIfMissing(ds, 'family', 'deletedAt', 'datetime(6) NULL');
   await addColumnIfMissing(ds, 'family', 'address', 'varchar(255) NULL');
 
-  await addColumnIfMissing(ds, 'location', 'createdAt', 'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)');
+  await addColumnIfMissing(
+    ds,
+    'location',
+    'createdAt',
+    'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)',
+  );
   await addColumnIfMissing(ds, 'location', 'deletedAt', 'datetime(6) NULL');
 
   await addColumnIfMissing(ds, 'aid', 'quantity', 'int NOT NULL DEFAULT 0');
   await addColumnIfMissing(ds, 'aid', 'requiredMinTemperatureC', 'double NULL');
   await addColumnIfMissing(ds, 'aid', 'requiredMaxTemperatureC', 'double NULL');
-  await addColumnIfMissing(ds, 'aid', 'requiredHumidityLevel', "enum('LOW','MEDIUM','HIGH') NULL");
-  await addColumnIfMissing(ds, 'aid', 'requiresRefrigeration', 'tinyint NOT NULL DEFAULT 0');
+  await addColumnIfMissing(
+    ds,
+    'aid',
+    'requiredHumidityLevel',
+    "enum('LOW','MEDIUM','HIGH') NULL",
+  );
+  await addColumnIfMissing(
+    ds,
+    'aid',
+    'requiresRefrigeration',
+    'tinyint NOT NULL DEFAULT 0',
+  );
   await addColumnIfMissing(ds, 'aid', 'depositId', 'varchar(36) NULL');
-  await addColumnIfMissing(ds, 'aid', 'createdAt', 'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)');
+  await addColumnIfMissing(
+    ds,
+    'aid',
+    'createdAt',
+    'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)',
+  );
   await addColumnIfMissing(ds, 'aid', 'deletedAt', 'datetime(6) NULL');
 
-  await addColumnIfMissing(ds, 'aid_distribution', 'date', 'datetime NOT NULL DEFAULT CURRENT_TIMESTAMP');
-  await addColumnIfMissing(ds, 'aid_distribution', 'sourceDepositId', 'varchar(36) NULL');
-  await addColumnIfMissing(ds, 'aid_distribution', 'createdAt', 'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)');
-  await addColumnIfMissing(ds, 'aid_distribution', 'deletedAt', 'datetime(6) NULL');
+  await addColumnIfMissing(
+    ds,
+    'aid_distribution',
+    'date',
+    'datetime NOT NULL DEFAULT CURRENT_TIMESTAMP',
+  );
+  await addColumnIfMissing(
+    ds,
+    'aid_distribution',
+    'sourceDepositId',
+    'varchar(36) NULL',
+  );
+  await addColumnIfMissing(
+    ds,
+    'aid_distribution',
+    'createdAt',
+    'datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)',
+  );
+  await addColumnIfMissing(
+    ds,
+    'aid_distribution',
+    'deletedAt',
+    'datetime(6) NULL',
+  );
 
   await addColumnIfMissing(ds, 'visit', 'latitude', 'double NULL');
   await addColumnIfMissing(ds, 'visit', 'longitude', 'double NULL');
   await addColumnIfMissing(ds, 'visit', 'region', 'varchar(255) NULL');
   await addColumnIfMissing(ds, 'visit', 'city', 'varchar(255) NULL');
-  await addColumnIfMissing(ds, 'visit', 'statsComputed', 'tinyint NOT NULL DEFAULT 0');
+  await addColumnIfMissing(
+    ds,
+    'visit',
+    'statsComputed',
+    'tinyint NOT NULL DEFAULT 0',
+  );
   await addColumnIfMissing(ds, 'visit', 'deletedAt', 'datetime(6) NULL');
 
   if (!existing.has('deposit')) {
@@ -348,7 +714,12 @@ async function ensureCompatibleSchema(ds: DataSource) {
   }
 }
 
-async function addColumnIfMissing(ds: DataSource, table: string, column: string, definition: string) {
+async function addColumnIfMissing(
+  ds: DataSource,
+  table: string,
+  column: string,
+  definition: string,
+) {
   const existing = await tableNames(ds);
   if (!existing.has(table)) return;
   if (await columnExists(ds, table, column)) return;
@@ -497,7 +868,7 @@ async function seedAids(aidRepo: Repository<Aid>, deposits: Deposit[]) {
   for (let i = 0; i < AID_DATA.length; i++) {
     const item = AID_DATA[i];
     const deposit = item.refrigeration
-      ? deposits.find((d) => d.isRefrigerated) ?? deposits[0]
+      ? (deposits.find((d) => d.isRefrigerated) ?? deposits[0])
       : deposits[i % deposits.length];
     const aid = aidRepo.create({
       name: item.name,
@@ -505,7 +876,9 @@ async function seedAids(aidRepo: Repository<Aid>, deposits: Deposit[]) {
       description: item.description,
       quantity: item.quantity,
       requiresRefrigeration: !!item.refrigeration,
-      requiredHumidityLevel: item.refrigeration ? HumidityLevel.LOW : HumidityLevel.MEDIUM,
+      requiredHumidityLevel: item.refrigeration
+        ? HumidityLevel.LOW
+        : HumidityLevel.MEDIUM,
       requiredMinTemperatureC: item.refrigeration ? 2 : null,
       requiredMaxTemperatureC: item.refrigeration ? 8 : null,
       deposit,
@@ -582,28 +955,60 @@ async function seedFamilies(repos: Repos) {
 }
 
 function buildNeedsForFamily(f: (typeof FAMILY_DATA)[number]) {
-  const needs: Array<{ category: NeedCategory; priority: number; notes: string }> = [
-    { category: NeedCategory.FOOD, priority: f.members >= 6 ? 5 : 3, notes: 'Denrées de base' },
+  const needs: Array<{
+    category: NeedCategory;
+    priority: number;
+    notes: string;
+  }> = [
+    {
+      category: NeedCategory.FOOD,
+      priority: f.members >= 6 ? 5 : 3,
+      notes: 'Denrées de base',
+    },
   ];
   if (f.disabled) {
-    needs.push({ category: NeedCategory.MEDICAL, priority: 5, notes: 'Suivi handicap / médicaments' });
+    needs.push({
+      category: NeedCategory.MEDICAL,
+      priority: 5,
+      notes: 'Suivi handicap / médicaments',
+    });
   }
   if (f.elderly) {
-    needs.push({ category: NeedCategory.MEDICAL, priority: 4, notes: 'Soins chroniques' });
+    needs.push({
+      category: NeedCategory.MEDICAL,
+      priority: 4,
+      notes: 'Soins chroniques',
+    });
   }
   if (f.pupil) {
-    needs.push({ category: NeedCategory.EDUCATION, priority: 4, notes: 'Fournitures scolaires' });
+    needs.push({
+      category: NeedCategory.EDUCATION,
+      priority: 4,
+      notes: 'Fournitures scolaires',
+    });
   }
   if (f.members >= 7) {
-    needs.push({ category: NeedCategory.SHELTER, priority: 4, notes: 'Logement trop petit / insalubre' });
+    needs.push({
+      category: NeedCategory.SHELTER,
+      priority: 4,
+      notes: 'Logement trop petit / insalubre',
+    });
   }
   if (f.members <= 3 && !f.disabled) {
-    needs.push({ category: NeedCategory.EMPLOYMENT, priority: 2, notes: 'Insertion professionnelle' });
+    needs.push({
+      category: NeedCategory.EMPLOYMENT,
+      priority: 2,
+      notes: 'Insertion professionnelle',
+    });
   }
   return needs;
 }
 
-async function seedVisits(visitRepo: Repository<Visit>, families: Family[], workers: User[]) {
+async function seedVisits(
+  visitRepo: Repository<Visit>,
+  families: Family[],
+  workers: User[],
+) {
   const existing = await visitRepo.count();
   if (existing > 0) {
     const visits = await visitRepo.find({ relations: ['families', 'users'] });
@@ -706,19 +1111,32 @@ async function seedDistributions(
     const distCount = visit.isCompleted ? (i % 3) + 1 : 1;
     for (let j = 0; j < distCount; j++) {
       const aid = aids[(i + j) % aids.length];
-      const status = visit.isCompleted ? 'LIVRÉE' : visit.isActive ? 'EN COURS' : 'PLANIFIÉE';
+      const status = visit.isCompleted
+        ? 'LIVRÉE'
+        : visit.isActive
+          ? 'EN COURS'
+          : 'PLANIFIÉE';
       const unit =
-        aid.type === AidType.FOOD ? 'kg' : aid.type === AidType.FINANCIAL ? 'TND' : 'unités';
-      await repos.dist.save(
+        aid.type === AidType.FOOD
+          ? 'kg'
+          : aid.type === AidType.FINANCIAL
+            ? 'TND'
+            : 'unités';
+      const saved = await repos.dist.save(
         repos.dist.create({
           quantity: 4 + ((i * 3 + j) % 22),
           unit,
-          notes: `Statut: ${status} — ${aid.name} pour visite ${visit.city ?? ''}`.trim(),
+          notes:
+            `Statut: ${status} — ${aid.name} pour visite ${visit.city ?? ''}`.trim(),
           aid,
           visit,
           sourceDeposit: aid.deposit ?? deposits[i % deposits.length],
         }),
       );
+      // Une aide est remise à la date de sa visite : l'historique de récence n'est plus « il y a 0 jour »
+      if (visit.isCompleted) {
+        await repos.dist.update(saved.id, { createdAt: visit.startDate });
+      }
       created++;
     }
   }
@@ -770,7 +1188,9 @@ async function seedNews(newsRepo: Repository<News>) {
     console.log(`${existing} actualités existantes`);
     return;
   }
-  await newsRepo.save(NEWS_ITEMS.map((content) => newsRepo.create({ content })));
+  await newsRepo.save(
+    NEWS_ITEMS.map((content) => newsRepo.create({ content })),
+  );
   console.log(`${NEWS_ITEMS.length} actualités`);
 }
 

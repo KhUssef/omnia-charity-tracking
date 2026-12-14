@@ -27,7 +27,8 @@ export class VisitService {
   ) {}
 
   async create(createVisitDto: CreateVisitDto) {
-    const { startDate, endDate, latitude, longitude, userIds, ...rest } = createVisitDto;
+    const { startDate, endDate, latitude, longitude, userIds, ...rest } =
+      createVisitDto;
 
     // Normalize to date-only (strip time part)
     const normalizedStart = new Date(startDate);
@@ -46,14 +47,18 @@ export class VisitService {
       latitude: latitude ?? null,
       longitude: longitude ?? null,
     } as Partial<Visit>);
-    
+
     if (userIds && userIds.length > 0) {
       const users = await this.userRepo.find({ where: { id: In(userIds) } });
-      (visit as any).users = users;
+      visit.users = users;
     }
 
     if (typeof latitude === 'number' && typeof longitude === 'number') {
-      const { city, region } = await this.locationService.getRegionFromCoordinates(latitude, longitude);
+      const { city, region } =
+        await this.locationService.getRegionFromCoordinates(
+          latitude,
+          longitude,
+        );
       if (city) {
         visit.city = city;
       }
@@ -75,7 +80,12 @@ export class VisitService {
 
   async findAll() {
     return this.visitRepo.find({
-      relations: ['families', 'users', 'aidDistributions', 'aidDistributions.aid'],
+      relations: [
+        'families',
+        'users',
+        'aidDistributions',
+        'aidDistributions.aid',
+      ],
       order: { startDate: 'DESC' },
     });
   }
@@ -133,7 +143,8 @@ export class VisitService {
       throw new NotFoundException('Visit not found');
     }
 
-    const { latitude, longitude, startDate, endDate, isCompleted, ...rest } = updateVisitDto as any;
+    const { latitude, longitude, startDate, endDate, isCompleted, ...rest } =
+      updateVisitDto as UpdateVisitDto & { endDate?: Date | null };
 
     Object.assign(visit, rest);
 
@@ -146,16 +157,16 @@ export class VisitService {
     if (startDate) {
       const normalizedStart = new Date(startDate);
       normalizedStart.setHours(0, 0, 0, 0);
-      (visit as any).startDate = normalizedStart;
+      visit.startDate = normalizedStart;
     }
 
     if (endDate !== undefined) {
       if (endDate === null) {
-        (visit as any).endDate = null;
+        visit.endDate = null;
       } else {
         const normalizedEnd = new Date(endDate);
         normalizedEnd.setHours(0, 0, 0, 0);
-        (visit as any).endDate = normalizedEnd;
+        visit.endDate = normalizedEnd;
       }
     }
 
@@ -166,8 +177,15 @@ export class VisitService {
       visit.longitude = longitude;
     }
 
-    if (typeof visit.latitude === 'number' && typeof visit.longitude === 'number') {
-      const { city, region } = await this.locationService.getRegionFromCoordinates(visit.latitude, visit.longitude);
+    if (
+      typeof visit.latitude === 'number' &&
+      typeof visit.longitude === 'number'
+    ) {
+      const { city, region } =
+        await this.locationService.getRegionFromCoordinates(
+          visit.latitude,
+          visit.longitude,
+        );
       if (city) {
         visit.city = city;
       }

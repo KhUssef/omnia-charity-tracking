@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Deposit } from './entities/deposit.entity';
@@ -21,7 +25,10 @@ export class DepositService {
       currentQuantity: dto.currentQuantity ?? 0,
     });
     this.ensureCapacity(deposit.capacity, deposit.currentQuantity);
-    this.ensureTemperatureRange(deposit.minTemperatureC, deposit.maxTemperatureC);
+    this.ensureTemperatureRange(
+      deposit.minTemperatureC,
+      deposit.maxTemperatureC,
+    );
     const saved = await this.depositRepo.save(deposit);
     await this.statsService.recordDepositSnapshot(saved.id);
     return saved;
@@ -40,39 +47,64 @@ export class DepositService {
   }
   async recommendDeposits(dto: RecommendDepositDto): Promise<Deposit[]> {
     const deposits = await this.depositRepo.find();
-      return deposits
-        .filter(deposit => {
-          // Check capacity
-          const available = deposit.capacity - (deposit.currentQuantity || 0);
-          if (available < dto.quantity) {console.log('Insufficient capacity'); return false;}
-          // Check humidity
-          if (
-            dto.requiredHumidityLevel != null &&
-            deposit.humidityLevel !== dto.requiredHumidityLevel
-          ) {console.log('Humidity level mismatch'); return false;}
-          // Check temperature
-          if (
-            dto.requiredMinTemperatureC != null &&
-            (deposit.minTemperatureC == null || deposit.minTemperatureC < dto.requiredMinTemperatureC)
-          ) {console.log('Minimum temperature requirement not met'); return false;}
-          if (
-            dto.requiredMaxTemperatureC != null &&
-            (deposit.maxTemperatureC == null || deposit.maxTemperatureC > dto.requiredMaxTemperatureC)
-          ) {console.log('Maximum temperature requirement not met', dto.requiredMaxTemperatureC, deposit.maxTemperatureC); return false;}
-          // Check capabilities
-          if (dto.requiredCapabilities && dto.requiredCapabilities.length > 0) {
-            const depositCaps = Array.isArray(deposit.capabilities) ? deposit.capabilities : [];
-            const hasAll = dto.requiredCapabilities.every(cap => depositCaps.includes(cap));
-            if (!hasAll) {console.log('Required capabilities not met'); return false;}
+    return deposits
+      .filter((deposit) => {
+        // Check capacity
+        const available = deposit.capacity - (deposit.currentQuantity || 0);
+        if (available < dto.quantity) {
+          console.log('Insufficient capacity');
+          return false;
+        }
+        // Check humidity
+        if (
+          dto.requiredHumidityLevel != null &&
+          deposit.humidityLevel !== dto.requiredHumidityLevel
+        ) {
+          console.log('Humidity level mismatch');
+          return false;
+        }
+        // Check temperature
+        if (
+          dto.requiredMinTemperatureC != null &&
+          (deposit.minTemperatureC == null ||
+            deposit.minTemperatureC < dto.requiredMinTemperatureC)
+        ) {
+          console.log('Minimum temperature requirement not met');
+          return false;
+        }
+        if (
+          dto.requiredMaxTemperatureC != null &&
+          (deposit.maxTemperatureC == null ||
+            deposit.maxTemperatureC > dto.requiredMaxTemperatureC)
+        ) {
+          console.log(
+            'Maximum temperature requirement not met',
+            dto.requiredMaxTemperatureC,
+            deposit.maxTemperatureC,
+          );
+          return false;
+        }
+        // Check capabilities
+        if (dto.requiredCapabilities && dto.requiredCapabilities.length > 0) {
+          const depositCaps = Array.isArray(deposit.capabilities)
+            ? deposit.capabilities
+            : [];
+          const hasAll = dto.requiredCapabilities.every((cap) =>
+            depositCaps.includes(cap),
+          );
+          if (!hasAll) {
+            console.log('Required capabilities not met');
+            return false;
           }
-          return true;
-        })
-        .sort((a, b) => {
-          // Sort by fullness: fullest first
-          const fullnessA = (a.currentQuantity || 0) / a.capacity;
-          const fullnessB = (b.currentQuantity || 0) / b.capacity;
-          return fullnessA - fullnessB ;
-        });
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        // Sort by fullness: fullest first
+        const fullnessA = (a.currentQuantity || 0) / a.capacity;
+        const fullnessB = (b.currentQuantity || 0) / b.capacity;
+        return fullnessA - fullnessB;
+      });
   }
 
   async update(id: string, dto: UpdateDepositDto) {
@@ -80,7 +112,10 @@ export class DepositService {
     const nextCapacity = dto.capacity ?? deposit.capacity;
     const nextQuantity = dto.currentQuantity ?? deposit.currentQuantity;
     this.ensureCapacity(nextCapacity, nextQuantity);
-    this.ensureTemperatureRange(dto.minTemperatureC ?? deposit.minTemperatureC, dto.maxTemperatureC ?? deposit.maxTemperatureC);
+    this.ensureTemperatureRange(
+      dto.minTemperatureC ?? deposit.minTemperatureC,
+      dto.maxTemperatureC ?? deposit.maxTemperatureC,
+    );
 
     Object.assign(deposit, dto);
     const saved = await this.depositRepo.save(deposit);
@@ -100,7 +135,10 @@ export class DepositService {
       id: deposit.id,
       capacity: deposit.capacity,
       currentQuantity: deposit.currentQuantity,
-      utilizationRate: this.calculateUtilization(deposit.capacity, deposit.currentQuantity),
+      utilizationRate: this.calculateUtilization(
+        deposit.capacity,
+        deposit.currentQuantity,
+      ),
     };
   }
 
@@ -118,7 +156,9 @@ export class DepositService {
 
   private ensureTemperatureRange(min?: number | null, max?: number | null) {
     if (min != null && max != null && min > max) {
-      throw new BadRequestException('Minimum temperature cannot exceed maximum temperature');
+      throw new BadRequestException(
+        'Minimum temperature cannot exceed maximum temperature',
+      );
     }
   }
 

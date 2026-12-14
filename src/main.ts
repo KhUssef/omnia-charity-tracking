@@ -1,22 +1,24 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { join } from 'path';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  configureApp(app);
   app.enableCors({
     origin: '*',
   });
   app.useGlobalInterceptors(new RequestLoggingInterceptor());
 
   // Serve static frontend files (JS, CSS, assets)
-  const express = require('express');
-  app.use(express.static(join(process.cwd(), 'frontend', 'dist')));
+  app.useStaticAssets(join(process.cwd(), 'frontend', 'dist'));
 
   // SPA fallback: serve index.html for all non-API routes
-  app.use((req, res, next) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith('/api')) {
       return next();
     }
@@ -25,4 +27,4 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
-bootstrap();
+void bootstrap();

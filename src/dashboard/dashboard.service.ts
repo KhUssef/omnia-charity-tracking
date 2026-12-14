@@ -6,7 +6,11 @@ import { Visit } from '../visit/entities/visit.entity';
 import { AidDistribution } from '../aid-distribution/entities/aid-distribution.entity';
 import { AidType } from '../aid/aid.types';
 import { VisitAidStat } from './entities/visit-aid-stat.entity';
-import { VULNERABILITY_SCORE_SQL, computeVulnerabilityScore } from '../common/vulnerability-score';
+import type { RawNumber, RawText } from './raw-rows';
+import {
+  VULNERABILITY_SCORE_SQL,
+  computeVulnerabilityScore,
+} from '../common/vulnerability-score';
 
 const MS_IN_DAY = 24 * 60 * 60 * 1000;
 const LARGE_FAMILY_THRESHOLD = 6;
@@ -35,7 +39,12 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('familyCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        familyCount: RawNumber;
+        vulnerabilitySum: RawNumber;
+      }>();
 
     return rows.map((row) => {
       const familyCount = Number(row.familyCount) || 0;
@@ -45,7 +54,9 @@ export class DashboardService {
         region: row.region ?? 'Unknown',
         familyCount,
         totalVulnerability,
-        averageVulnerability: familyCount ? totalVulnerability / familyCount : 0,
+        averageVulnerability: familyCount
+          ? totalVulnerability / familyCount
+          : 0,
       };
     });
   }
@@ -56,11 +67,19 @@ export class DashboardService {
       .select("COALESCE(visit.city, 'Unknown')", 'city')
       .addSelect("COALESCE(visit.region, 'Unknown')", 'region')
       .addSelect('COUNT(visit.id)', 'visitCount')
-      .addSelect('SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)', 'completedCount')
+      .addSelect(
+        'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
+        'completedCount',
+      )
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('visitCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -70,8 +89,6 @@ export class DashboardService {
     }));
   }
 
-
-  
   async familiesByCity() {
     const rows = await this.familyRepo
       .createQueryBuilder('family')
@@ -82,7 +99,7 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('familyCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ city: RawText; region: RawText; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -100,7 +117,7 @@ export class DashboardService {
       .groupBy('city')
       .addGroupBy('region')
       .orderBy('visitCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ city: RawText; region: RawText; visitCount: RawNumber }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -122,7 +139,12 @@ export class DashboardService {
       .addGroupBy('stat.aidType')
       .orderBy('city', 'ASC')
       .addOrderBy('totalQuantity', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        city: RawText;
+        region: RawText;
+        aidType: RawText;
+        totalQuantity: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       city: row.city ?? 'Unknown',
@@ -143,7 +165,7 @@ export class DashboardService {
       .where('family.createdAt >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{ bucket: string; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -159,11 +181,18 @@ export class DashboardService {
       .createQueryBuilder('visit')
       .select("DATE_FORMAT(visit.startDate, '%Y-%m')", 'bucket')
       .addSelect('COUNT(visit.id)', 'visitCount')
-      .addSelect('SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)', 'completedCount')
+      .addSelect(
+        'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
+        'completedCount',
+      )
       .where('visit.startDate >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -175,22 +204,30 @@ export class DashboardService {
   async needyComparison(monthWindow?: number) {
     const safeWindow = monthWindow && monthWindow > 0 ? monthWindow : 6;
     const currentRangeStart = this.computeMonthFloor(new Date(), safeWindow);
-    const previousRangeStart = this.addMonths(new Date(currentRangeStart), -safeWindow);
+    const previousRangeStart = this.addMonths(
+      new Date(currentRangeStart),
+      -safeWindow,
+    );
 
     const [previousRange, currentRange] = await Promise.all([
       this.familyRepo
         .createQueryBuilder('family')
         .select(`AVG(${VULNERABILITY_SCORE_SQL})`, 'avgScore')
-        .where('family.createdAt >= :prevStart AND family.createdAt < :currStart', {
-          prevStart: previousRangeStart,
-          currStart: currentRangeStart,
-        })
-        .getRawOne(),
+        .where(
+          'family.createdAt >= :prevStart AND family.createdAt < :currStart',
+          {
+            prevStart: previousRangeStart,
+            currStart: currentRangeStart,
+          },
+        )
+        .getRawOne<{ avgScore: RawNumber }>(),
       this.familyRepo
         .createQueryBuilder('family')
         .select(`AVG(${VULNERABILITY_SCORE_SQL})`, 'avgScore')
-        .where('family.createdAt >= :currStart', { currStart: currentRangeStart })
-        .getRawOne(),
+        .where('family.createdAt >= :currStart', {
+          currStart: currentRangeStart,
+        })
+        .getRawOne<{ avgScore: RawNumber }>(),
     ]);
 
     return {
@@ -216,7 +253,7 @@ export class DashboardService {
       .groupBy('stat.aidType')
       .orderBy('totalQuantity', 'DESC')
       .limit(limit && limit > 0 ? limit : undefined)
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; totalQuantity: RawNumber }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -240,7 +277,11 @@ export class DashboardService {
       qb.where('visit.city = :city', { city });
     }
 
-    const rows = await qb.getRawMany();
+    const rows = await qb.getRawMany<{
+      aidType: RawText;
+      totalQuantity: RawNumber;
+      distributionCount: RawNumber;
+    }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -257,7 +298,7 @@ export class DashboardService {
       .addSelect('COUNT(distribution.id)', 'distributionCount')
       .groupBy('aid.type')
       .orderBy('distributionCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; distributionCount: RawNumber }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -272,7 +313,7 @@ export class DashboardService {
       .addSelect('COUNT(family.id)', 'familyCount')
       .groupBy('family.numberOfMembers')
       .orderBy('family.numberOfMembers', 'ASC')
-      .getRawMany();
+      .getRawMany<{ size: RawNumber; familyCount: RawNumber }>();
 
     return rows.map((row) => ({
       size: Number(row.size) || 0,
@@ -284,16 +325,32 @@ export class DashboardService {
     const row = await this.familyRepo
       .createQueryBuilder('family')
       .select('COUNT(family.id)', 'total')
-      .addSelect('SUM(CASE WHEN family.containsElderlyMember = true THEN 1 ELSE 0 END)', 'elderlyCount')
-      .addSelect('SUM(CASE WHEN family.containsDisabledMember = true THEN 1 ELSE 0 END)', 'disabledCount')
-      .addSelect('SUM(CASE WHEN family.containspupilMember = true THEN 1 ELSE 0 END)', 'pupilCount')
+      .addSelect(
+        'SUM(CASE WHEN family.containsElderlyMember = true THEN 1 ELSE 0 END)',
+        'elderlyCount',
+      )
+      .addSelect(
+        'SUM(CASE WHEN family.containsDisabledMember = true THEN 1 ELSE 0 END)',
+        'disabledCount',
+      )
+      .addSelect(
+        'SUM(CASE WHEN family.containspupilMember = true THEN 1 ELSE 0 END)',
+        'pupilCount',
+      )
       .addSelect(
         'SUM(CASE WHEN family.numberOfMembers >= :threshold THEN 1 ELSE 0 END)',
         'largeFamilyCount',
       )
       .addSelect(`AVG(${VULNERABILITY_SCORE_SQL})`, 'avgScore')
       .setParameter('threshold', LARGE_FAMILY_THRESHOLD)
-      .getRawOne();
+      .getRawOne<{
+        total: RawNumber;
+        elderlyCount: RawNumber;
+        disabledCount: RawNumber;
+        pupilCount: RawNumber;
+        largeFamilyCount: RawNumber;
+        avgScore: RawNumber;
+      }>();
 
     const total = Number(row?.total) || 0;
 
@@ -317,8 +374,11 @@ export class DashboardService {
     const row = await this.visitRepo
       .createQueryBuilder('visit')
       .select('COUNT(visit.id)', 'total')
-      .addSelect('SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)', 'completed')
-      .getRawOne();
+      .addSelect(
+        'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
+        'completed',
+      )
+      .getRawOne<{ total: RawNumber; completed: RawNumber }>();
 
     const total = Number(row?.total) || 0;
     const completed = Number(row?.completed) || 0;
@@ -342,7 +402,12 @@ export class DashboardService {
       .addGroupBy('user.name')
       .addGroupBy('user.email')
       .orderBy('visitsCount', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        userId: string;
+        name: string;
+        email: string;
+        visitsCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       userId: row.userId,
@@ -366,10 +431,10 @@ export class DashboardService {
   async activeCitiesCount() {
     const row = await this.visitRepo
       .createQueryBuilder('visit')
-      .select("COUNT(DISTINCT visit.city)", 'cityCount')
+      .select('COUNT(DISTINCT visit.city)', 'cityCount')
       .where('visit.isActive = true')
       .andWhere('visit.city IS NOT NULL')
-      .getRawOne();
+      .getRawOne<{ cityCount: RawNumber }>();
 
     return { activeCities: Number(row?.cityCount) || 0 };
   }
@@ -380,7 +445,7 @@ export class DashboardService {
       .innerJoin('distribution.aid', 'aid')
       .select('SUM(distribution.quantity)', 'totalDistributed')
       .where('aid.type = :aidType', { aidType: AidType.FINANCIAL })
-      .getRawOne();
+      .getRawOne<{ totalDistributed: RawNumber }>();
 
     return { totalFinancialAidDistributed: Number(row?.totalDistributed) || 0 };
   }
@@ -412,7 +477,19 @@ export class DashboardService {
       .addGroupBy('family.containsDisabledMember')
       .addGroupBy('family.containsElderlyMember')
       .addGroupBy('family.containspupilMember')
-      .getRawMany();
+      .getRawMany<{
+        familyId: string;
+        numberOfMembers: RawNumber;
+        containsDisabledMember: RawNumber | boolean;
+        containsElderlyMember: RawNumber | boolean;
+        containspupilMember: RawNumber | boolean;
+        latitude: RawNumber;
+        longitude: RawNumber;
+        region: RawText;
+        city: RawText;
+        lastVisitAt: string | Date | null;
+        visitCount: RawNumber;
+      }>();
 
     const now = Date.now();
 
@@ -424,11 +501,17 @@ export class DashboardService {
         containspupilMember: row.containspupilMember,
       });
       const lastVisitAt = row.lastVisitAt ? new Date(row.lastVisitAt) : null;
-      const daysSinceLastVisit = lastVisitAt ? (now - lastVisitAt.getTime()) / MS_IN_DAY : null;
-      const recencyPenalty = daysSinceLastVisit === null ? 2 : Math.min(2, daysSinceLastVisit / 30);
+      const daysSinceLastVisit = lastVisitAt
+        ? (now - lastVisitAt.getTime()) / MS_IN_DAY
+        : null;
+      const recencyPenalty =
+        daysSinceLastVisit === null ? 2 : Math.min(2, daysSinceLastVisit / 30);
       const visitCount = Number(row.visitCount) || 0;
-      const scarcityPenalty = visitCount === 0 ? 1.5 : Math.min(1.5, 1 / visitCount);
-      const riskScore = Number((vulnerabilityScore + recencyPenalty + scarcityPenalty).toFixed(2));
+      const scarcityPenalty =
+        visitCount === 0 ? 1.5 : Math.min(1.5, 1 / visitCount);
+      const riskScore = Number(
+        (vulnerabilityScore + recencyPenalty + scarcityPenalty).toFixed(2),
+      );
 
       return {
         familyId: row.familyId,
@@ -488,7 +571,9 @@ export class DashboardService {
     const totalFamilies = await this.familyRepo.count();
     const totalVisits = await this.visitRepo.count();
     const totalAidDistributions = await this.aidDistributionRepo.count();
-    const activeVisits = await this.visitRepo.count({ where: { isActive: true, isCompleted: false } });
+    const activeVisits = await this.visitRepo.count({
+      where: { isActive: true, isCompleted: false },
+    });
 
     const monthlyVisits = await this.visitsOverTime(6);
 
@@ -498,7 +583,7 @@ export class DashboardService {
       .select('aid.type', 'aidType')
       .addSelect('SUM(dist.quantity)', 'totalQuantity')
       .groupBy('aid.type')
-      .getRawMany();
+      .getRawMany<{ aidType: RawText; totalQuantity: RawNumber }>();
 
     const recentDistributions = await this.aidDistributionRepo.find({
       relations: ['aid', 'visit', 'visit.families'],
@@ -511,8 +596,16 @@ export class DashboardService {
       totalVisits,
       totalAidDistributions,
       activeVisits,
-      monthlyVisits: (monthlyVisits || []).map((m: any) => ({ month: m.bucket, count: m.visitCount })),
-      familiesByAidType: Object.fromEntries((aidTypeRows || []).map((r: any) => [r.aidType, Number(r.totalQuantity) || 0])),
+      monthlyVisits: (monthlyVisits || []).map((m) => ({
+        month: m.bucket,
+        count: m.visitCount,
+      })),
+      familiesByAidType: Object.fromEntries(
+        (aidTypeRows || []).map((r): [string, number] => [
+          String(r.aidType),
+          Number(r.totalQuantity) || 0,
+        ]),
+      ),
       recentDistributions,
     };
   }

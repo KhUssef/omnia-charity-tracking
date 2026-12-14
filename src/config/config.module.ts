@@ -1,4 +1,3 @@
-
 /*
   responsable for loading and providing configuration settings throughout the application
 
@@ -11,14 +10,13 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import { ConfigService } from './config.service';
-import { Config } from './config.interface';
 import * as path from 'path';
 @Global()
 @Module({
   imports: [
     NestConfigModule.forRoot({
-      isGlobal: true, 
-      envFilePath: path.resolve(__dirname, '../../.env'), 
+      isGlobal: true,
+      envFilePath: path.resolve(__dirname, '../../.env'),
     }),
   ],
   providers: [ConfigService],

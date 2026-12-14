@@ -17,7 +17,7 @@ const publicLinks = [
 
 const protectedLinks = [
   { to: '/traceability', label: 'Traçabilité', icon: GitBranch, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
-  { to: '/families', label: 'Familles', icon: Users, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
+  { to: '/families', label: 'Familles', icon: Users, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/visits', label: 'Visites', icon: MapPin, roles: ['ADMIN', 'EMPLOYEE'] },
 ];
 

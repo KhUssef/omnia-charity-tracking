@@ -1,4 +1,4 @@
-import type { DashboardStats, Family, Visit, TraceabilityNode, VulnerabilityScore, VisitPlan, User, Aid, AidDistribution } from '../types';
+import type { DashboardStats, Family, Visit, TraceabilityNode, VulnerabilityScore, VisitPlan, User, Aid, AidDistribution, AidRecommendation } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -42,6 +42,12 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Le backend rejette les champs inconnus (forbidNonWhitelisted) : on n'envoie que ceux du DTO
+function pick<T extends object>(data: T, keys: string[]) {
+  const source = data as Record<string, unknown>;
+  return Object.fromEntries(keys.filter((k) => source[k] !== undefined).map((k) => [k, source[k]]));
+}
+
 export const api = {
   // Dashboard
   getDashboardStats: () => fetchJson<DashboardStats>('/dashboard/stats'),
@@ -83,7 +89,10 @@ export const api = {
       }),
     }),
   updateAid: (id: string, data: Partial<Aid> & { depositId?: string; quantity?: number }) =>
-    fetchJson<Aid>(`/aid/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    fetchJson<Aid>(`/aid/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(pick(data, ['name', 'type', 'description', 'quantity', 'depositId'])),
+    }),
   deleteAid: (id: string) => fetchJson<void>(`/aid/${id}`, { method: 'DELETE' }),
 
   getDeposits: () => fetchJson<{ id: string; name: string; city?: string }[]>('/deposits'),
@@ -91,13 +100,13 @@ export const api = {
   getAidDistributions: () => fetchJson<AidDistribution[]>('/aid-distribution'),
   createAidDistribution: (data: { aidId: string; familyId?: string; quantity?: number; notes?: string }) =>
     fetchJson<AidDistribution>('/aid-distribution', { method: 'POST', body: JSON.stringify(data) }),
-  updateAidDistribution: (id: string, data: Partial<AidDistribution>) => fetchJson<AidDistribution>(`/aid-distribution/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  updateAidDistribution: (id: string, data: Partial<AidDistribution>) => fetchJson<AidDistribution>(`/aid-distribution/${id}`, { method: 'PATCH', body: JSON.stringify(pick(data, ['quantity', 'unit', 'notes'])) }),
   deleteAidDistribution: (id: string) => fetchJson<void>(`/aid-distribution/${id}`, { method: 'DELETE' }),
 
   // Visits
   getVisits: () => fetchJson<Visit[]>('/visit'),
-  createVisit: (data: Partial<Visit>) => fetchJson<Visit>('/visit', { method: 'POST', body: JSON.stringify(data) }),
-  updateVisit: (id: string, data: Partial<Visit>) => fetchJson<Visit>(`/visit/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  createVisit: (data: Partial<Visit>) => fetchJson<Visit>('/visit', { method: 'POST', body: JSON.stringify(pick(data, ['startDate', 'endDate', 'notes'])) }),
+  updateVisit: (id: string, data: Partial<Visit>) => fetchJson<Visit>(`/visit/${id}`, { method: 'PATCH', body: JSON.stringify(pick(data, ['startDate', 'endDate', 'notes', 'isActive', 'isCompleted'])) }),
   deleteVisit: (id: string) => fetchJson<void>(`/visit/${id}`, { method: 'DELETE' }),
 
   // Users
@@ -120,6 +129,10 @@ export const api = {
 
   // Vulnerability
   getVulnerabilityScores: () => fetchJson<VulnerabilityScore[]>('/vulnerability'),
+
+  // Recommandation d'aide explicable pour une famille
+  getAidRecommendation: (familyId: string) =>
+    fetchJson<AidRecommendation>(`/ai-recommendation/${familyId}`),
 
   // Visit Planning
   getVisitPlan: (workerLat?: number, workerLng?: number) =>

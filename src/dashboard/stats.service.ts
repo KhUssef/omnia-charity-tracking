@@ -9,6 +9,7 @@ import { AidType } from '../aid/aid.types';
 import { Family } from '../family/entities/family.entity';
 import { Deposit } from '../deposit/entities/deposit.entity';
 import { DepositStorageStat } from './entities/deposit-storage-stat.entity';
+import type { RawNumber, RawText } from './raw-rows';
 
 @Injectable()
 export class StatsService {
@@ -90,7 +91,11 @@ export class StatsService {
         'needyCount',
       )
       .groupBy('region')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        familyCount: RawNumber;
+        needyCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       region: row.region ?? 'Unknown',
@@ -116,7 +121,11 @@ export class StatsService {
       .where('family.createdAt >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        familyCount: RawNumber;
+        needyCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       bucket: row.bucket,
@@ -141,7 +150,11 @@ export class StatsService {
       .groupBy('stat.aidType')
       .orderBy('totalQuantity', 'DESC')
       .limit(limit ?? 5)
-      .getRawMany();
+      .getRawMany<{
+        aidType: RawText;
+        totalQuantity: RawNumber;
+        distributionCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       aidType: row.aidType as AidType,
@@ -162,9 +175,17 @@ export class StatsService {
       .addGroupBy('stat.aidType')
       .orderBy('region', 'ASC')
       .addOrderBy('totalQuantity', 'DESC')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        aidType: RawText;
+        totalQuantity: RawNumber;
+        distributionCount: RawNumber;
+      }>();
 
-    const grouped: Record<string, { aidType: AidType; totalQuantity: number; distributionCount: number }[]> = {};
+    const grouped: Record<
+      string,
+      { aidType: AidType; totalQuantity: number; distributionCount: number }[]
+    > = {};
     for (const row of rows) {
       const region = row.region ?? 'Unknown';
       if (!grouped[region]) {
@@ -188,10 +209,21 @@ export class StatsService {
       .createQueryBuilder('visit')
       .select("COALESCE(visit.region, 'Unknown')", 'region')
       .addSelect('COUNT(visit.id)', 'visitCount')
-      .addSelect('SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)', 'completedCount')
-      .addSelect('SUM(CASE WHEN visit.isActive = true THEN 1 ELSE 0 END)', 'activeCount')
+      .addSelect(
+        'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
+        'completedCount',
+      )
+      .addSelect(
+        'SUM(CASE WHEN visit.isActive = true THEN 1 ELSE 0 END)',
+        'activeCount',
+      )
       .groupBy('region')
-      .getRawMany();
+      .getRawMany<{
+        region: RawText;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+        activeCount: RawNumber;
+      }>();
 
     return rows.map((row) => ({
       region: row.region ?? 'Unknown',
@@ -211,14 +243,20 @@ export class StatsService {
       .createQueryBuilder('visit')
       .select("DATE_FORMAT(visit.startDate, '%Y-%m')", 'bucket')
       .addSelect('COUNT(visit.id)', 'visitCount')
-      .addSelect('SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)', 'completedCount')
+      .addSelect(
+        'SUM(CASE WHEN visit.isCompleted = true THEN 1 ELSE 0 END)',
+        'completedCount',
+      )
       .where('visit.startDate >= :fromDate', { fromDate })
       .groupBy('bucket')
       .orderBy('bucket', 'ASC')
-      .getRawMany();
+      .getRawMany<{
+        bucket: string;
+        visitCount: RawNumber;
+        completedCount: RawNumber;
+      }>();
 
-    return rows.map((row) => (
-      {
+    return rows.map((row) => ({
       bucket: row.bucket,
       totalVisits: Number(row.visitCount) || 0,
       completedVisits: Number(row.completedCount) || 0,
@@ -226,7 +264,10 @@ export class StatsService {
   }
 
   async recordDepositSnapshot(depositId: string) {
-    const deposit = await this.depositRepo.findOne({ where: { id: depositId }, relations: ['aids'] });
+    const deposit = await this.depositRepo.findOne({
+      where: { id: depositId },
+      relations: ['aids'],
+    });
     if (!deposit) {
       return;
     }
@@ -235,7 +276,6 @@ export class StatsService {
     if (grouped.size === 0) {
       grouped.set(AidType.OTHER, 0);
     }
-    
 
     const stats = Array.from(grouped.entries()).map(([aidType, quantity]) =>
       this.depositStatRepo.create({
@@ -258,7 +298,10 @@ export class StatsService {
       region: deposit.region,
       capacity: deposit.capacity,
       currentQuantity: deposit.currentQuantity,
-      utilizationRate: this.calculateUtilization(deposit.capacity, deposit.currentQuantity),
+      utilizationRate: this.calculateUtilization(
+        deposit.capacity,
+        deposit.currentQuantity,
+      ),
       humidityLevel: deposit.humidityLevel,
       isRefrigerated: deposit.isRefrigerated,
     }));
